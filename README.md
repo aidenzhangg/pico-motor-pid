@@ -186,7 +186,7 @@ Progress notes, problems and fixes: [BUILD_LOG.md](BUILD_LOG.md). Roadmap: [PLAN
 
 ## What I learned
 
-<!-- To be written by Aiden. -->
+<!-- To be written. -->
 
 ## Repo layout
 

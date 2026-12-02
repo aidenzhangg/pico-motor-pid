@@ -26,7 +26,7 @@
 #error "This board has no default LED pin defined - check PICO_BOARD is pico2"
 #endif
 
-// TODO(aiden): Phase 3 - the 1 kHz control tick.
+// TODO: Phase 3 - the 1 kHz control tick.
 // Plan: use add_repeating_timer_us(-1000, ...) (negative = period measured
 // start-to-start, so the rate doesn't drift) or a hardware alarm. Inside the
 // callback, keep the work small and bounded:
@@ -46,10 +46,10 @@ int main(void) {
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
 
-    // TODO(aiden): Phase 1 - init LOOP_TIMING_PIN as an output.
-    // TODO(aiden): Phase 1 - motor_init(); serial_cmd_init();
-    // TODO(aiden): Phase 2 - encoder_init();
-    // TODO(aiden): Phase 3 - pid_init(...) for speed and position; start the timer.
+    // TODO: Phase 1 - init LOOP_TIMING_PIN as an output.
+    // TODO: Phase 1 - motor_init(); serial_cmd_init();
+    // TODO: Phase 2 - encoder_init();
+    // TODO: Phase 3 - pid_init(...) for speed and position; start the timer.
 
     uint32_t beat = 0;
     while (true) {
@@ -60,7 +60,7 @@ int main(void) {
         beat++;
         sleep_ms(500);
 
-        // TODO(aiden): Replace sleep_ms() with a non-blocking loop:
+        // TODO: Replace sleep_ms() with a non-blocking loop:
         //   - serial_cmd_poll(&cmd) and act on the command
         //   - if logging, print the latest CSV sample(s)
         //   - blink the LED on a timer instead of sleeping

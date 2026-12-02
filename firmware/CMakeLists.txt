@@ -34,7 +34,7 @@ target_link_libraries(motor_pid
     hardware_timer
 )
 
-# TODO(aiden): Phase 2 - when you write the PIO quadrature decoder, create
+# TODO: Phase 2 - when you write the PIO quadrature decoder, create
 # quadrature_encoder.pio in this folder and uncomment the next line. It runs
 # pioasm at build time and generates quadrature_encoder.pio.h for encoder.c.
 # pico_generate_pio_header(motor_pid ${CMAKE_CURRENT_LIST_DIR}/quadrature_encoder.pio)

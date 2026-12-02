@@ -31,23 +31,23 @@ static volatile uint8_t s_prev_state = 0;
 
 // Called by the SDK on every rising AND falling edge of A or B.
 static void encoder_gpio_isr(uint gpio, uint32_t events) {
-    // TODO(aiden): 1. Read A and B (gpio_get, or read both at once with gpio_get_all).
-    // TODO(aiden): 2. Use (s_prev_state, new_state) to decide +1 / -1 / error.
-    //                 A lookup table is the usual trick.
-    // TODO(aiden): 3. Update s_count / s_errors and save new_state.
+    // TODO: 1. Read A and B (gpio_get, or read both at once with gpio_get_all).
+    // TODO: 2. Use (s_prev_state, new_state) to decide +1 / -1 / error.
+    //          A lookup table is the usual trick.
+    // TODO: 3. Update s_count / s_errors and save new_state.
     // Keep this short: it may run tens of thousands of times per second.
     (void)gpio;
     (void)events;
 }
 
 static void encoder_backend_init(void) {
-    // TODO(aiden): 1. gpio_init both pins as inputs. Does the N20 encoder need
-    //                 pull-ups? (Check its output type and your scope/LA capture.)
-    // TODO(aiden): 2. Read the starting state into s_prev_state.
-    // TODO(aiden): 3. Enable rise+fall edge IRQs on both pins with
-    //                 gpio_set_irq_enabled_with_callback(). Note there is only ONE
-    //                 GPIO callback per core - if you add other GPIO IRQs later
-    //                 you'll need to dispatch on `gpio`.
+    // TODO: 1. gpio_init both pins as inputs. Does the N20 encoder need
+    //          pull-ups? (Check its output type and your scope/LA capture.)
+    // TODO: 2. Read the starting state into s_prev_state.
+    // TODO: 3. Enable rise+fall edge IRQs on both pins with
+    //          gpio_set_irq_enabled_with_callback(). Note there is only ONE
+    //          GPIO callback per core - if you add other GPIO IRQs later
+    //          you'll need to dispatch on `gpio`.
     (void)encoder_gpio_isr;  // remove once it is registered as the callback
 }
 
@@ -59,19 +59,19 @@ static int32_t encoder_backend_read(void) {
 // ---------------------------------------------------------------------------
 // Backend B: PIO state machine
 // ---------------------------------------------------------------------------
-// TODO(aiden): Write quadrature_encoder.pio, uncomment pico_generate_pio_header
+// TODO: Write quadrature_encoder.pio, uncomment pico_generate_pio_header
 // in CMakeLists.txt, and #include "quadrature_encoder.pio.h" here.
 // Read the RP2350 datasheet PIO chapter first. Design question: does the state
 // machine keep the count itself (in X) or push edge events to the CPU?
 
 static void encoder_backend_init(void) {
-    // TODO(aiden): Load the program, claim a state machine, configure
-    //              ENCODER_PIN_A/B as its input pins, and start it.
+    // TODO: Load the program, claim a state machine, configure
+    //       ENCODER_PIN_A/B as its input pins, and start it.
 }
 
 static int32_t encoder_backend_read(void) {
-    // TODO(aiden): Get the latest count out of the state machine (RX FIFO).
-    //              Make sure a read never blocks the control loop.
+    // TODO: Get the latest count out of the state machine (RX FIFO).
+    //       Make sure a read never blocks the control loop.
     return s_count;
 }
 #endif
@@ -87,20 +87,20 @@ int32_t encoder_get_count(void) {
 }
 
 void encoder_reset(void) {
-    // TODO(aiden): Zero the count. For the PIO backend, how do you reset the
-    //              count held inside the state machine (or store an offset)?
+    // TODO: Zero the count. For the PIO backend, how do you reset the
+    //       count held inside the state machine (or store an offset)?
 }
 
 float encoder_counts_to_degrees(int32_t counts) {
-    // TODO(aiden): counts -> degrees using ENCODER_COUNTS_PER_REV (guard against 0).
+    // TODO: counts -> degrees using ENCODER_COUNTS_PER_REV (guard against 0).
     (void)counts;
     return 0.0f;
 }
 
 float encoder_counts_to_rpm(int32_t delta_counts, float dt_s) {
-    // TODO(aiden): delta counts over dt_s -> RPM. At 1 kHz a slow motor moves only
-    //              a few counts per tick, so the estimate is very quantized. Look
-    //              at the result on a plot; consider filtering or a longer window.
+    // TODO: delta counts over dt_s -> RPM. At 1 kHz a slow motor moves only
+    //       a few counts per tick, so the estimate is very quantized. Look
+    //       at the result on a plot; consider filtering or a longer window.
     (void)delta_counts;
     (void)dt_s;
     return 0.0f;

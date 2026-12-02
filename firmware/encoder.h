@@ -17,7 +17,7 @@
 // Counts per revolution of the OUTPUT shaft (after the gearbox), in 4x decoding
 // (every edge of A and B counted).
 //   counts/rev = (encoder pulses per motor rev) * 4 * (gear ratio)
-// TODO(aiden): Work this out from the motor's listing, then MEASURE it (turn the
+// TODO: Work this out from the motor's listing, then MEASURE it (turn the
 // shaft exactly 10 turns by hand, read the count). It goes in the README stats.
 // It is 0 until you measure it - guard against dividing by it.
 #define ENCODER_COUNTS_PER_REV  0
