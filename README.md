@@ -25,10 +25,21 @@ claim with data.
 - [ ] Disturbance rejection test
 - [x] Repo scaffold, build system and analysis tools
 
+Extensions (Phase 5, see [PLAN.md](PLAN.md)):
+
+- [ ] Unit tests for the PID controller + CI on GitHub Actions (Linux)
+- [ ] UART telemetry, decoded on the logic analyzer
+- [ ] I2C OLED status display (SSD1306 driver written from the datasheet)
+- [ ] SPI microSD data logging (raw SD commands, then FatFs)
+- [ ] FreeRTOS port, with a bare-metal vs RTOS loop-jitter comparison
+- [ ] Verilog quadrature decoder, verified against real captured encoder signals
+- [ ] KiCad carrier PCB (schematic, layout, DRC, 3D render)
+
 ## Hardware
 
 Pico 2 H, TB6612FNG driver module, N20 6 V gear motor with Hall quadrature
-encoder, 4×AA motor supply, breadboard. Estimated project cost ≈ $44 CAD.
+encoder, 4×AA motor supply, breadboard. Phase 5 adds a 0.96" I2C OLED and a
+microSD card module (SPI). Estimated project cost ≈ $48 CAD (budget: under $50).
 
 - Parts and prices: [BOM.md](BOM.md)
 - Pinout and safety notes: [docs/wiring.md](docs/wiring.md)
@@ -42,12 +53,28 @@ encoder, 4×AA motor supply, breadboard. Estimated project cost ≈ $44 CAD.
 | `encoder.c/.h` | Quadrature decoding (IRQ or PIO backend), counts → degrees / RPM |
 | `pid.c/.h` | Discrete PID with output clamping, anti-windup and filtered derivative |
 | `serial_cmd.c/.h` | Non-blocking line reader and command parser over USB CDC |
+| *Phase 5:* `oled`, `sdlog`, `uart_telemetry` | I2C display driver, SPI microSD logging, UART telemetry |
 
 **Control loop:** a repeating timer fires every 1 ms. Each tick toggles GP15
 (timing probe), reads the encoder, computes speed or position, runs
 `pid_update()`, and writes the new duty with `motor_set()`. The tick never
 prints; the main loop handles serial commands and streams the latest
 `time_ms,setpoint,measured,output` sample when logging is on.
+
+## Skills this project covers
+
+| Skill | Where |
+|---|---|
+| Embedded C on a microcontroller (GPIO, PWM, timers, interrupts) | `firmware/` |
+| PIO state machines (programmable hardware) | encoder decoding |
+| Feedback control (PID, anti-windup) | speed and position loops |
+| Communication protocols: USB CDC, UART, I2C, SPI | serial commands, telemetry, OLED, microSD |
+| RTOS (FreeRTOS tasks, queues, priorities) | Phase 5 port |
+| Lab tools: logic analyzer, multimeter | PWM, encoder, protocol and timing captures |
+| Python for test automation and data analysis | `tools/` |
+| Unit testing + CI on Linux | Phase 5 (GitHub Actions) |
+| Verilog + simulation testbench | Phase 5 (`hdl/`) |
+| PCB design (KiCad) | Phase 5 (`hardware/`) |
 
 ## Results
 
@@ -61,6 +88,7 @@ All values come from real measurements in [`data/`](data/), written by
 | Max no-load speed (RPM) | TBD | - | Duty-cycle sweep at 100 % duty, 4×AA |
 | Control loop rate | TBD | - | GP15 toggle period on the logic analyzer |
 | Control loop timing jitter | TBD | - | Spread of GP15 toggle periods on the logic analyzer |
+| Control loop timing jitter (FreeRTOS, Phase 5) | TBD | - | Same GP15 measurement after the FreeRTOS port |
 | Speed step: rise time (10-90%) | TBD | - | `analyze_step.py --kind speed` |
 | Speed step: overshoot | TBD | - | `analyze_step.py --kind speed` |
 | Speed step: settling time (2%) | TBD | - | `analyze_step.py --kind speed` |
@@ -69,7 +97,7 @@ All values come from real measurements in [`data/`](data/), written by
 | Position step (90 deg): settling time (2%) | TBD | - | `analyze_step.py --kind position` |
 | Position step (90 deg): steady-state error | TBD | - | `analyze_step.py --kind position` (degrees) |
 | Disturbance recovery time | TBD | - | Time back within 2 % after loading the shaft |
-| Project cost | TBD | - | Actual spend; [BOM.md](BOM.md) estimate is ≈ $44 CAD |
+| Project cost | TBD | - | Actual spend; [BOM.md](BOM.md) estimate is ≈ $48 CAD |
 <!-- STATS:END -->
 
 ## Build and flash
@@ -178,6 +206,8 @@ pico-motor-pid/
 │   ├── analyze_step.py
 │   ├── requirements.txt
 │   └── test_data/         SYNTHETIC data for testing the scripts only
+├── hdl/                   Verilog decoder + testbench (Phase 5, planned)
+├── hardware/              KiCad schematic and PCB (Phase 5, planned)
 ├── data/                  real logged CSVs
 ├── docs/
 │   ├── wiring.md
