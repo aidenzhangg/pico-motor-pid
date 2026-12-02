@@ -23,6 +23,43 @@ Shared with future projects.
 | 24 MHz 8-ch USB logic analyzer | 1 | $12 | AliExpress | works with PulseView / sigrok (fx2lafw) |
 | Spare N20 encoder motor | 1 | $13 | AliExpress | backup in case one gets burnt out |
 
+## What each part does
+
+| Part | Purpose in this project |
+|---|---|
+| Raspberry Pi Pico 2 H | The brain. Runs the firmware: generates PWM, decodes the encoder (IRQs, then PIO), runs the 1 kHz PID loop, and talks to the laptop over USB serial. "H" = pre-soldered headers, so it plugs straight into the breadboard. |
+| N20 6V gear motor + Hall encoder | The thing being controlled (the "plant"). The encoder is what makes it **closed-loop**: its A/B pulses tell the Pico how far and how fast the shaft turned. Without it there is nothing to feed back. The gearbox gives torque and fine position resolution. |
+| TB6612FNG driver | A Pico pin gives a few mA at 3.3 V; the motor needs hundreds of mA at ~6 V and must run both ways. This H-bridge switches battery power to the motor according to the Pico's PWM (speed) and AIN1/AIN2 (direction, brake). Chosen over the old L298N because it uses MOSFETs (≈0.5 V drop instead of ≈2 V) and accepts 3.3 V logic. |
+| 4×AA battery pack | Separate ≈6 V supply for the motor only. Keeps motor current spikes and electrical noise off the Pico's USB/3.3 V power, so the Pico doesn't reset or misread the encoder. |
+| Breadboard + jumper wires | Solderless wiring, so you can rewire and debug quickly. |
+| USB logic analyzer (tool) | Lets you *see* digital signals: check PWM frequency and duty, A/B encoder phase, and measure control-loop rate and jitter (a README stat). Its screenshots are evidence in the final write-up. |
+| Spare N20 motor (spare) | Stalling a motor during PID tuning can burn it out or strip the gears. A spare keeps the project moving. |
+
+## Choosing the GA12-N20 variant: get **6 V, ~300 RPM**
+
+The listing sells the same motor with different gearboxes. The RPM option is just
+the gear ratio: lower RPM = higher ratio = more torque and more encoder counts per
+output revolution.
+
+- **Encoder maths.** The 7 PPR Hall encoder sits on the *motor* shaft, before the
+  gearbox. In 4× decoding that's 28 counts per motor rev, so
+  counts per output rev ≈ 28 × gear ratio. A ~300 RPM variant (often ≈1:50–1:100,
+  check the listing) gives ≈1400–2800 counts/rev, i.e. ≈0.13–0.26° per count.
+  That's plenty for a clean 90° position step.
+- **Encoder speed is about the same for every variant.** The motor shaft spins at
+  roughly the same speed whatever the gearbox, so the edges per second the Pico must
+  handle are similar for all options. Gearing only changes resolution, torque and
+  output speed.
+- **Why not slower (15–100 RPM)?** Steps take ages, the demo looks sluggish, and
+  speed control is less interesting.
+- **Why not faster (500–1500 RPM)?** Low gear ratio → coarse position (a 1:10 gives
+  ≈280 counts/rev, ≈1.3° per count), little torque, and it's hard to hold for the
+  disturbance test.
+- **Check before ordering:** the variant is rated at **6 V** (some sellers quote
+  12 V speeds), the encoder is listed as Hall/quadrature with A and B outputs, and
+  the gear ratio is stated. On 4×AA under load expect somewhat less than the rated
+  RPM. Record the real ratio in BUILD_LOG.md: you'll measure counts/rev anyway.
+
 ## Where to buy (links checked 2026-12-02)
 
 Picked for cheapest price from a seller that's reliable for Canada. Prices are from
