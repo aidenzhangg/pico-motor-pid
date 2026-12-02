@@ -4,6 +4,8 @@ N20 6V gear motor with Hall quadrature encoder,1,13,13,AliExpress,project part; 
 TB6612FNG dual motor driver module,1,4,4,AliExpress,project part; estimate Dec 2026
 4xAA battery holder + batteries,1,7,7,AliExpress / local,project part; estimate Dec 2026
 Breadboard + jumper wire kit,1,9,9,AliExpress,project part; estimate Dec 2026
-PROJECT TOTAL,,,44,,estimate; budget under 50 CAD
+0.96in SSD1306 OLED display (I2C),1,2,2,AliExpress,project part (Phase 5); estimate Dec 2026
+microSD card module (SPI; pins soldered),1,2,2,AliExpress,project part (Phase 5); estimate Dec 2026
+PROJECT TOTAL,,,48,,estimate; budget under 50 CAD
 24 MHz 8-ch USB logic analyzer,1,12,12,AliExpress,reusable tool; not in project total; estimate
 Spare N20 encoder motor,1,13,13,AliExpress,spare; not in project total; estimate

@@ -12,7 +12,9 @@ not receipts. Update them with what you actually paid. Machine-readable copy: [B
 | TB6612FNG dual motor driver module | 1 | $4 | AliExpress | only channel A used |
 | 4×AA battery holder + batteries | 1 | $7 | AliExpress / local | motor supply (≈6 V), separate from the Pico |
 | Breadboard + jumper wire kit | 1 | $9 | AliExpress | |
-| **Project total (estimate)** | | **≈ $44** | | under the $50 budget |
+| 0.96" SSD1306 OLED display, I2C (Phase 5) | 1 | $2 | AliExpress | live status screen; I2C practice |
+| microSD card module, SPI, pins soldered (Phase 5) | 1 | $2 | AliExpress | data logging to SD; SPI practice |
+| **Project total (estimate)** | | **≈ $48** | | under the $50 budget |
 
 ## Reusable tools and spares (not counted in the project total)
 
@@ -61,6 +63,16 @@ Shared with future projects.
 - **Uses in this project:** check that your PWM frequency and duty cycle are correct, see the encoder's A/B pulses, and measure your control loop's real timing and jitter (a README stat).
 - **Without it:** when something doesn't work you can't see what the signals are actually doing. You'd be guessing. Its screenshots are also proof in your write-up.
 
+### 0.96" OLED display (I2C, Phase 5): live status screen
+- **Job:** a small screen that shows mode, setpoint, measured speed or angle, and gains, so the robot explains itself in the demo video.
+- **Skill:** I2C, one of the most common protocols in embedded job postings. You write the SSD1306 driver yourself from its datasheet.
+- **Without it:** the project works fine. This is an extension for skills and demo quality.
+
+### microSD card module (SPI, Phase 5): data logging
+- **Job:** writes step-response CSVs straight to a microSD card, so you can run tests without a laptop attached and analyze them later with `tools/`.
+- **Skill:** SPI, the other must-know embedded protocol, plus working with a filesystem (FatFs).
+- **Needs:** any microSD card (an old one is fine, 1–32 GB, formatted FAT32). Not counted in the budget if you already have one.
+
 ### Spare N20 motor
 - **Job:** a backup.
 - **Why:** while tuning the PID, a motor can stall at full power for a while. That can burn it out or strip its tiny plastic or metal gears. With a spare, you don't wait weeks for a new one to ship.
@@ -103,3 +115,5 @@ Prices are from search snapshots and change often, so **check the page before bu
 | 4×AA holder + batteries | [AliExpress search: 4×AA holder with switch](https://www.aliexpress.com/w/wholesale-4-aa-battery-holder-switch.html) + alkaline AAs from Dollarama/Walmart | ≈ $1–3 + ≈ $5 | No | Pick one with an on/off switch. Twist each lead tightly around a male jumper pin and tape it to plug into the breadboard. |
 | Breadboard + jumper kit | [Amazon.ca: 830-point breadboard + 65 male-male jumper wires (B01FJ7FJKO)](https://www.amazon.ca/dp/B01FJ7FJKO) | ≈ $10.99 CAD | No | One full-size 830-point board plus 65 flexible male-male jumpers, enough for this build. Amazon.ca charges shipping on orders under $35 without Prime, so check the total at checkout. |
 | Logic analyzer (tool) | [Amazon.ca: 24 MHz 8-ch USB logic analyzer](https://www.amazon.ca/Channel-Analyzer-Billion-Samples-Buffering/dp/B0BVWRH57W) | ≈ $13.41 CAD | No | Comes with clip leads. Works with PulseView (sigrok, fx2lafw driver). |
+| OLED display, I2C (Phase 5) | [AliExpress: 0.96" OLED IIC SSD1306 128×64](https://www.aliexpress.com/item/1005006141235306.html) | ≈ C$1.74 new-shopper deal (C$3.98 normally) | No | Choose **White 1pcs** (or Blue / Yellow Blue, all work). Must be the **4-pin I2C** version (GND, VCC, SCL, SDA). 4.8 stars, 1,598 reviews, 10,000+ sold. |
+| microSD module, SPI (Phase 5) | [AliExpress: Micro SD card module, welded pins, SPI](https://www.aliexpress.com/item/1005007791835667.html) | ≈ C$1.74 new-shopper deal (C$9.71 normally) | No | Choose **Color: Mini Card Welding** and **1PCS** ("welding" = pins soldered on). Choice item, free shipping. 4.9 stars, 492 reviews. If the deal price doesn't apply at checkout, skip it for now: it's a Phase 5 part. |
