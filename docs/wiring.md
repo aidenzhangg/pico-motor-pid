@@ -43,6 +43,22 @@ and `firmware/main.c`. Physical pin numbers are for the Pico 2 / Pico 2 H
 | Motor supply | — | — | battery (+) → TB6612 `VM` | **not** connected to the Pico |
 | Motor | — | — | TB6612 `AO1`, `AO2` → motor `M1`, `M2` | swap to reverse direction |
 
+### Phase 5 additions
+
+| Signal | Pico 2 GPIO | Pico 2 pin | Connects to | Notes |
+|---|---|---|---|---|
+| UART0 TX | GP0 | 1 | logic analyzer (or a USB-UART adapter RX) | telemetry, 115200 baud |
+| UART0 RX | GP1 | 2 | (USB-UART adapter TX, optional) | |
+| I2C0 SDA | GP4 | 6 | OLED `SDA` | 400 kHz; the module has pull-ups |
+| I2C0 SCL | GP5 | 7 | OLED `SCL` | |
+| SPI1 SCK | GP10 | 14 | microSD `SCK` | |
+| SPI1 MOSI (TX) | GP11 | 15 | microSD `MOSI` | |
+| SPI1 MISO (RX) | GP12 | 16 | microSD `MISO` | |
+| SPI1 CS | GP13 | 17 | microSD `CS` | driven as a GPIO |
+| 3.3 V / GND | 3V3(OUT) 36 / GND | | OLED `VCC`/`GND`, microSD `VCC`/`GND` | check the SD module's VCC rating (3.3 V or 5 V) before powering it |
+
+None of these pins clash with the motor, encoder or timing-probe pins above.
+
 N20 encoder motors usually have a 6-wire connector (M1, M2, encoder VCC, GND, A, B),
 but **wire colours vary between sellers**. Check the silkscreen on the encoder
 board or the listing before powering anything.
