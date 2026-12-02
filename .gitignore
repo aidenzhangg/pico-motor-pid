@@ -25,3 +25,6 @@ desktop.ini
 # --- AI assistant files (never commit) ---
 .claude/
 CLAUDE.md
+
+# Personal learning notes (local only)
+learn/
