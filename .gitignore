@@ -1,0 +1,27 @@
+# --- Firmware build output ---
+build/
+firmware/build/
+*.uf2
+*.elf
+*.bin
+*.hex
+*.dis
+*.map
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# --- AI assistant files (never commit) ---
+.claude/
+CLAUDE.md
