@@ -1,0 +1,9 @@
+part,qty,unit_cad,total_cad,source,notes
+Raspberry Pi Pico 2 H (pre-soldered headers),1,11,11,AliExpress,project part; estimate Dec 2026
+N20 6V gear motor with Hall quadrature encoder,1,13,13,AliExpress,project part; estimate Dec 2026
+TB6612FNG dual motor driver module,1,4,4,AliExpress,project part; estimate Dec 2026
+4xAA battery holder + batteries,1,7,7,AliExpress / local,project part; estimate Dec 2026
+Breadboard + jumper wire kit,1,9,9,AliExpress,project part; estimate Dec 2026
+PROJECT TOTAL,,,44,,estimate; budget under 50 CAD
+24 MHz 8-ch USB logic analyzer,1,12,12,AliExpress,reusable tool; not in project total; estimate
+Spare N20 encoder motor,1,13,13,AliExpress,spare; not in project total; estimate
