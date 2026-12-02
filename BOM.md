@@ -73,19 +73,6 @@ Prices are from search snapshots and change often, so **check the page before bu
 | 4×AA holder + batteries | [AliExpress search: 4×AA holder with switch](https://www.aliexpress.com/w/wholesale-4-aa-battery-holder-switch.html) + alkaline AAs from Dollarama/Walmart | ≈ $1–3 + ≈ $5 | No | Pick one with an on/off switch. Twist each lead tightly around a male jumper pin and tape it to plug into the breadboard. |
 | Breadboard + jumper kit | [Amazon.ca search: 830-point breadboard + jumper wires](https://www.amazon.ca/s?k=830+point+breadboard+jumper+wires) | ≈ $9–15 CAD | No | Full-size 830-point board with male-male **and** male-female jumpers. |
 | Logic analyzer (tool) | [Amazon.ca: 24 MHz 8-ch USB logic analyzer](https://www.amazon.ca/Channel-Analyzer-Billion-Samples-Buffering/dp/B0BVWRH57W) | ≈ $13.41 CAD | No | Comes with clip leads. Works with PulseView (sigrok, fx2lafw driver). |
-
-### Digi-Key: only worth it in one case
-
-Digi-Key Canada is reliable and ships in about a day, but orders **under $100 CAD pay ≈ $8 shipping**
-([delivery terms](https://www.digikey.ca/en/help-support/delivery-information/delivery-time-and-cost)),
-so for this small project it isn't cheaper:
-
-- [Pico 2 H (SC1632)](https://www.digikey.ca/en/products/detail/raspberry-pi/SC1632/26241102): ≈ $8.91 CAD, about the same as PiShop.
-- [SparkFun TB6612FNG with headers (ROB-14450)](https://www.digikey.com/en/products/detail/sparkfun-electronics/ROB-14450/7915576):
-  ≈ US$14.50, a genuine, documented board, but about 3× the price of a generic pre-soldered module.
-
-Use Digi-Key only if you're already placing an order there for something else.
-
 ## Free access (no cost)
 
 Multimeter and oscilloscope at the **Sedra Student Design Centre (E5)** or the **WARG** bay.
