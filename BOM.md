@@ -23,17 +23,47 @@ Shared with future projects.
 | 24 MHz 8-ch USB logic analyzer | 1 | $12 | AliExpress | works with PulseView / sigrok (fx2lafw) |
 | Spare N20 encoder motor | 1 | $13 | AliExpress | backup in case one gets burnt out |
 
-## What each part does
+## Why you need each part
 
-| Part | Purpose in this project |
-|---|---|
-| Raspberry Pi Pico 2 H | The brain. Runs the firmware: generates PWM, decodes the encoder (IRQs, then PIO), runs the 1 kHz PID loop, and talks to the laptop over USB serial. "H" = pre-soldered headers, so it plugs straight into the breadboard. |
-| N20 6V gear motor + Hall encoder | The thing being controlled (the "plant"). The encoder is what makes it **closed-loop**: its A/B pulses tell the Pico how far and how fast the shaft turned. Without it there is nothing to feed back. The gearbox gives torque and fine position resolution. |
-| TB6612FNG driver | A Pico pin gives a few mA at 3.3 V; the motor needs hundreds of mA at ~6 V and must run both ways. This H-bridge switches battery power to the motor according to the Pico's PWM (speed) and AIN1/AIN2 (direction, brake). Chosen over the old L298N because it uses MOSFETs (≈0.5 V drop instead of ≈2 V) and accepts 3.3 V logic. |
-| 4×AA battery pack | Separate ≈6 V supply for the motor only. Keeps motor current spikes and electrical noise off the Pico's USB/3.3 V power, so the Pico doesn't reset or misread the encoder. |
-| Breadboard + jumper wires | Solderless wiring, so you can rewire and debug quickly. |
-| USB logic analyzer (tool) | Lets you *see* digital signals: check PWM frequency and duty, A/B encoder phase, and measure control-loop rate and jitter (a README stat). Its screenshots are evidence in the final write-up. |
-| Spare N20 motor (spare) | Stalling a motor during PID tuning can burn it out or strip the gears. A spare keeps the project moving. |
+### Raspberry Pi Pico 2 H: the brain
+- **Job:** runs your firmware. It makes the PWM signal, reads the encoder, runs the PID loop 1000 times a second, and talks to your laptop over USB.
+- **Without it:** nothing decides how hard to drive the motor.
+- **Why the "H":** the pins come attached, so it pushes straight into the breadboard with no soldering.
+
+### N20 6V gear motor + Hall encoder: what you're controlling
+- **Job:** the motor is the thing being controlled. The encoder on its back sends pulses (A and B) as the shaft turns, so the Pico knows the exact position and speed.
+- **Without the encoder:** the Pico would just be guessing. Feedback from the encoder is what makes this a *closed-loop* controller, which is the whole point of the project.
+- **Why the gearbox:** it slows the shaft down and multiplies torque and encoder counts per turn, so you get fine position control.
+
+### TB6612FNG driver: the muscle
+- **Job:** a Pico pin can only supply a few milliamps at 3.3 V. The motor needs hundreds of milliamps at about 6 V and has to spin both ways. The driver is a set of electronic switches (an H-bridge) that connects the battery to the motor whenever the Pico tells it to.
+- **Without it:** connecting the motor straight to a Pico pin won't turn it, and the current spikes and voltage kicks from the motor can kill the pin.
+- **Why this chip:** it accepts 3.3 V signals from the Pico and wastes much less power than the older L298N.
+
+### 4×AA battery pack: motor power
+- **Job:** gives the motor its own ≈6 V supply.
+- **Without it:** running the motor from the Pico's USB power causes voltage dips and electrical noise that can reset the Pico or corrupt encoder readings. A separate supply keeps the "brain" power clean.
+- **Why a switch:** you can cut motor power instantly if something goes wrong.
+
+### Breadboard: where everything connects
+- **Job:** a plastic board full of spring clips connected in rows. Push a pin into a hole and it connects to every other hole in that row. The Pico, the driver and all the wires plug into it.
+- **Without it:** you'd have to solder every connection permanently, so every wiring mistake would mean desoldering.
+- **Why full-size (830 points):** room for both the Pico and the driver, plus the long power rails down the sides for ground, 3.3 V and battery power.
+
+### Jumper wires: the connections
+- **Job:** short wires with pins on the ends that link the parts together on the breadboard: Pico to driver, driver to motor, encoder to Pico, all the grounds together.
+- **Male-male:** for breadboard hole to breadboard hole.
+- **Male-female:** for plugging onto pins that stick out, like the motor's encoder cable or logic-analyzer clips, and into the breadboard.
+- **Without them:** there's no way to wire the parts together.
+
+### USB logic analyzer: your eyes (reusable tool)
+- **Job:** records digital signals from up to 8 wires at once and shows them as waveforms on your laptop.
+- **Uses in this project:** check that your PWM frequency and duty cycle are correct, see the encoder's A/B pulses, and measure your control loop's real timing and jitter (a README stat).
+- **Without it:** when something doesn't work you can't see what the signals are actually doing. You'd be guessing. Its screenshots are also proof in your write-up.
+
+### Spare N20 motor
+- **Job:** a backup.
+- **Why:** while tuning the PID, a motor can stall at full power for a while. That can burn it out or strip its tiny plastic or metal gears. With a spare, you don't wait weeks for a new one to ship.
 
 ## Choosing the GA12-N20 variant: get **6 V, ~300 RPM**
 
