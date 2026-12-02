@@ -176,7 +176,10 @@ def update_readme(readme: Path, updates: dict[str, tuple[str, str]] | None) -> l
 
     Returns the labels that were changed. Columns: Metric | Value | Data | How it's measured.
     """
-    text = readme.read_text(encoding="utf-8")
+    # newline="" keeps the file's existing line endings untouched on Windows.
+    with open(readme, encoding="utf-8", newline="") as f:
+        text = f.read()
+    eol = "\r\n" if "\r\n" in text else "\n"
     if START not in text or END not in text:
         sys.exit(f"{readme}: STATS markers not found")
     before, rest = text.split(START, 1)
@@ -185,7 +188,7 @@ def update_readme(readme: Path, updates: dict[str, tuple[str, str]] | None) -> l
     changed: list[str] = []
     seen: set[str] = set()
     new_lines = []
-    for line in block.split("\n"):
+    for line in block.split(eol):
         cells = split_row(line)
         if cells is None or len(cells) < 3 or cells[0] in ("Metric",) or set(cells[0]) <= set("-: "):
             new_lines.append(line)
@@ -205,7 +208,8 @@ def update_readme(readme: Path, updates: dict[str, tuple[str, str]] | None) -> l
         if missing:
             sys.exit(f"{readme}: rows not found in the STATS table: {sorted(missing)}")
 
-    readme.write_text(before + START + "\n".join(new_lines) + END + after, encoding="utf-8")
+    with open(readme, "w", encoding="utf-8", newline="") as f:
+        f.write(before + START + eol.join(new_lines) + END + after)
     return changed
 
 
