@@ -62,24 +62,30 @@ output revolution.
 
 ## Where to buy (links checked 2026-12-02)
 
-Picked for cheapest price from a seller that's reliable for Canada. Prices are from
-search snapshots and change often: **check the page before buying.**
+**No soldering needed:** every pick below is a pre-soldered or plug-in version.
+Prices are from search snapshots and change often, so **check the page before buying.**
 
-| Part | Buy here | Listed price | Why this one |
-|---|---|---|---|
-| Pico 2 H | [PiShop.ca: Raspberry Pi Pico 2 with Header](https://www.pishop.ca/product/raspberry-pi-pico-2-with-header/) | ≈ $8.95 CAD | Official Raspberry Pi reseller in Canada, genuine board, ships domestically |
-| N20 6V encoder motor | [AliExpress: GA12-N20 6V, Hall encoder (7 PPR)](https://www.aliexpress.com/item/3256807284283899.html) | ≈ US$5 (shown in CAD at checkout) | Cheapest listing with a 6 V option and Hall quadrature encoder. Pick a **~200–300 RPM** variant: slow enough to control, fast enough to show a step response |
-| TB6612FNG module | [Amazon.ca: POCREATION TB6612FNG, 2-pack](https://www.amazon.ca/POCREATION-TB6612FNG-Stepper-Driver-Controller/dp/B09MN94LVF) | ≈ $12.58 CAD for 2 | Fast and easy returns, and the second board is a spare. Cheapest option: [AliExpress search](https://www.aliexpress.com/w/wholesale-tb6612fng-module.html) (≈ $2–4, slow shipping) |
-| 4×AA holder + batteries | [AliExpress search: 4×AA holder with switch](https://www.aliexpress.com/w/wholesale-4-aa-battery-holder-switch.html) + alkaline AAs from Dollarama/Walmart | ≈ $1–3 + ≈ $5 | Not a specific listing yet; a holder with an on/off switch is handy for cutting motor power fast |
-| Breadboard + jumper kit | [Amazon.ca search: 830-point breadboard + jumper wires](https://www.amazon.ca/s?k=830+point+breadboard+jumper+wires) | ≈ $9–15 CAD | Not a specific listing yet; get a full-size 830-point board and male-male + male-female jumpers |
-| Logic analyzer (tool) | [Amazon.ca: 24 MHz 8-ch USB logic analyzer](https://www.amazon.ca/Channel-Analyzer-Billion-Samples-Buffering/dp/B0BVWRH57W) | ≈ $13.41 CAD | Cheapest Canadian listing; works with PulseView (sigrok, fx2lafw driver) |
-| Spare N20 motor (spare) | Same AliExpress listing as above, order 2 | ≈ US$5 | Same motor means same encoder resolution |
+| Part | Buy here | Listed price | Solder? | What to check / why |
+|---|---|---|---|---|
+| Pico 2 H | [PiShop.ca: Pico 2 with Header](https://www.pishop.ca/product/raspberry-pi-pico-2-with-header/) | ≈ $8.95 CAD | No | Official Raspberry Pi reseller in Canada. Headers come soldered. |
+| N20 6V encoder motor | [AliExpress: GA12-N20 6V, Hall encoder (7 PPR)](https://www.aliexpress.com/item/3256807284283899.html) | ≈ US$5 each (shown in CAD at checkout) | No | Choose **6 V, ~300 RPM**, and the option that includes the encoder **cable** (Dupont ends if offered). Order 2 (one is the spare). |
+| TB6612FNG module | [Amazon: TB6612FNG 2-pack, pre-soldered pin header version](https://www.amazon.com/TB6612FNG-Driver-Pre%E2%80%91Soldered-Pin-Version/dp/B0HFMH9T4L) | not shown; check | No | Must say **pre-soldered headers** in the title and photos. If that page doesn't ship to Canada, use [Amazon.ca search: TB6612FNG pre-soldered](https://www.amazon.ca/s?k=TB6612FNG+pre-soldered). |
+| 4×AA holder + batteries | [AliExpress search: 4×AA holder with switch](https://www.aliexpress.com/w/wholesale-4-aa-battery-holder-switch.html) + alkaline AAs from Dollarama/Walmart | ≈ $1–3 + ≈ $5 | No | Pick one with an on/off switch. Twist each lead tightly around a male jumper pin and tape it to plug into the breadboard. |
+| Breadboard + jumper kit | [Amazon.ca search: 830-point breadboard + jumper wires](https://www.amazon.ca/s?k=830+point+breadboard+jumper+wires) | ≈ $9–15 CAD | No | Full-size 830-point board with male-male **and** male-female jumpers. |
+| Logic analyzer (tool) | [Amazon.ca: 24 MHz 8-ch USB logic analyzer](https://www.amazon.ca/Channel-Analyzer-Billion-Samples-Buffering/dp/B0BVWRH57W) | ≈ $13.41 CAD | No | Comes with clip leads. Works with PulseView (sigrok, fx2lafw driver). |
 
-Alternatives seen: [BC Robotics Pico 2H starter kit](https://bc-robotics.com/shop/raspberry-pi-pico-starter-kit/)
-(≈ $26.95 CAD, includes breadboard and USB cable, but costs more than buying the parts separately);
-[Canada Robotix SparkFun TB6612FNG](https://www.canadarobotix.com/products/2369) (≈ $15, genuine SparkFun board).
+### Digi-Key: only worth it in one case
+
+Digi-Key Canada is reliable and ships in about a day, but orders **under $100 CAD pay ≈ $8 shipping**
+([delivery terms](https://www.digikey.ca/en/help-support/delivery-information/delivery-time-and-cost)),
+so for this small project it isn't cheaper:
+
+- [Pico 2 H (SC1632)](https://www.digikey.ca/en/products/detail/raspberry-pi/SC1632/26241102): ≈ $8.91 CAD, about the same as PiShop.
+- [SparkFun TB6612FNG with headers (ROB-14450)](https://www.digikey.com/en/products/detail/sparkfun-electronics/ROB-14450/7915576):
+  ≈ US$14.50, a genuine, documented board, but about 3× the price of a generic pre-soldered module.
+
+Use Digi-Key only if you're already placing an order there for something else.
 
 ## Free access (no cost)
 
-Soldering station, multimeter and oscilloscope at the **Sedra Student Design Centre (E5)**
-or the **WARG** bay.
+Multimeter and oscilloscope at the **Sedra Student Design Centre (E5)** or the **WARG** bay.
