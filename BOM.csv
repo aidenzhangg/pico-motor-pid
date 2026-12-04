@@ -6,6 +6,7 @@ TB6612FNG dual motor driver module,1,4,4,AliExpress,project part; estimate Dec 2
 Breadboard (830-point) + jumper wires,1,9,9,Amazon.ca,project part; estimate Dec 2026
 0.96in SSD1306 OLED display (I2C),1,2,2,AliExpress,project part (Phase 5); estimate Dec 2026
 microSD card module (SPI; pins soldered),1,2,2,AliExpress,project part (Phase 5); estimate Dec 2026
-PROJECT TOTAL,,,48,,estimate; budget under 50 CAD
+Load rig (spool + thread + known mass),1,0,0,household,project part; free
+PROJECT TOTAL,,,48,,estimate; about 44 for version one without the Phase 5 OLED and microSD; budget under 50 CAD
 24 MHz 8-ch USB logic analyzer (Type-C),1,10,10,AliExpress,reusable tool; not in project total; estimate
 Spare N20 encoder motor,1,13,13,AliExpress,spare; not in project total; estimate

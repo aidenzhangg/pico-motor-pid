@@ -18,8 +18,9 @@
 #define CONTROL_LOOP_HZ      1000
 #define CONTROL_LOOP_DT_S    (1.0f / CONTROL_LOOP_HZ)
 
-// Toggled at the start of every control tick so the logic analyzer can
-// measure the loop rate and jitter (README stats). See docs/wiring.md.
+// Driven high when the control callback starts and low when it ends, so the
+// logic analyzer shows execution time (pulse width) and loop period / jitter
+// (rising-edge spacing). README stats; see docs/wiring.md.
 #define LOOP_TIMING_PIN      15
 
 #ifndef PICO_DEFAULT_LED_PIN
@@ -30,11 +31,13 @@
 // Plan: use add_repeating_timer_us(-1000, ...) (negative = period measured
 // start-to-start, so the rate doesn't drift) or a hardware alarm. Inside the
 // callback, keep the work small and bounded:
-//   1. gpio_xor_mask(1u << LOOP_TIMING_PIN)   // timing probe for the LA
-//   2. read encoder, compute speed / position
-//   3. pid_update(...)
+//   1. LOOP_TIMING_PIN high                   // timing probe: start
+//   2. read encoder, compute speed (window chosen in Phase 2)
+//   3. pid_update(...) - P, then PI; D only if the data shows a need
 //   4. motor_set(output)
 //   5. stash (time_ms, setpoint, measured, output) for main() to print
+//   6. LOOP_TIMING_PIN low                    // timing probe: end
+// Measure it with logging off and with logging on.
 // Do NOT printf() from the timer callback - USB serial can block. Print from
 // the main loop instead (a small ring buffer, or just the latest sample).
 //
@@ -49,7 +52,10 @@ int main(void) {
     // TODO: Phase 1 - init LOOP_TIMING_PIN as an output.
     // TODO: Phase 1 - motor_init(); serial_cmd_init();
     // TODO: Phase 2 - encoder_init();
-    // TODO: Phase 3 - pid_init(...) for speed and position; start the timer.
+    // TODO: Phase 2 - a raw log mode that prints time_us,count every tick, for
+    //       tools/compare_speed_estimators.py (speed-estimator trade-off).
+    // TODO: Phase 3 - pid_init(...) for speed; start the timer.
+    // TODO: Phase 5 - position control (second release).
 
     uint32_t beat = 0;
     while (true) {

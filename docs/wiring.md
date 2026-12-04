@@ -37,7 +37,7 @@ and `firmware/main.c`. Physical pin numbers are for the Pico 2 / Pico 2 H
 | Driver enable | GP19 | 25 | TB6612 `STBY` | low = standby (motor off) |
 | Encoder A | GP20 | 26 | N20 encoder `A` / `C1` | |
 | Encoder B | GP21 | 27 | N20 encoder `B` / `C2` | must be A + 1 for PIO |
-| Loop timing probe | GP15 | 20 | logic analyzer channel | toggled every control tick |
+| Loop timing probe | GP15 | 20 | logic analyzer channel | high while the control code runs: pulse width = execution time, rising-edge spacing = loop period |
 | Logic supply | 3V3(OUT) | 36 | TB6612 `VCC`, encoder `VCC` | 3.3 V only |
 | Ground | GND | 23 / 28 / 38 | TB6612 `GND`, encoder `GND`, battery (−), logic analyzer GND | **common ground** |
 | Motor supply | — | — | battery (+) → TB6612 `VM` | **not** connected to the Pico |

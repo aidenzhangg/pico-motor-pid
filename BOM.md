@@ -14,7 +14,8 @@ not receipts. Update them with what you actually paid. Machine-readable copy: [B
 | Breadboard + jumper wire kit | 1 | $9 | AliExpress | |
 | 0.96" SSD1306 OLED display, I2C (Phase 5) | 1 | $2 | AliExpress | live status screen; I2C practice |
 | microSD card module, SPI, pins soldered (Phase 5) | 1 | $2 | AliExpress | data logging to SD; SPI practice |
-| **Project total (estimate)** | | **≈ $48** | | under the $50 budget |
+| Load rig: spool, thread, known mass | 1 | $0 | household | see "Load rig" below |
+| **Project total (estimate)** | | **≈ $48** | | ≈ $44 for version one (Phases 1–4); the OLED and microSD module are Phase 5 parts |
 
 ## Reusable tools and spares (not counted in the project total)
 
@@ -72,6 +73,13 @@ Shared with future projects.
 - **Job:** writes step-response CSVs straight to a microSD card, so you can run tests without a laptop attached and analyze them later with `tools/`.
 - **Skill:** SPI, the other must-know embedded protocol, plus working with a filesystem (FatFs).
 - **Needs:** any microSD card (an old one is fine, 1–32 GB, formatted FAT32). Not counted in the budget if you already have one.
+
+### Load rig (free, household items): the repeatable load
+- **Job:** gives the load test the same load every time, so open loop and PI can be compared fairly.
+- **Spool:** wrap a few layers of tape around the motor shaft (or press a bottle cap or small pulley onto it) to make a small drum. Note its radius.
+- **Thread + mass:** tie thread to the spool and hang a known mass: e.g. coins in a small bag (a Canadian quarter is 4.4 g, a loonie 6.27 g). Start around 20–50 g and pick a mass the motor lifts comfortably.
+- **Mount:** tape the motor firmly to the edge of a table so the mass hangs straight down. Start each test from the same thread length.
+- **Keep it the same:** same spool, same mass, same starting position for every run. Write them in `BUILD_LOG.md`.
 
 ### Spare N20 motor
 - **Job:** a backup.
