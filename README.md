@@ -1,80 +1,70 @@
 # pico-motor-pid
 
-Closed-loop DC motor controller on a Raspberry Pi Pico 2 (RP2350), written in C
-with the Pico SDK. It drives an N20 gear motor through a TB6612FNG H-bridge,
-reads its quadrature encoder (GPIO interrupts, then PIO), and runs speed and
-position PID control at a fixed 1 kHz with anti-windup. Commands arrive over
-USB serial and every run can be logged to CSV and plotted. I'm building it to
-learn bare-metal embedded programming and feedback control on real hardware:
-writing the drivers myself, measuring with a logic analyzer, and backing every
-claim with data.
+A small motor that controls itself. A Raspberry Pi Pico 2 reads how fast and
+where the motor's shaft is, compares that with what you asked for, and
+corrects the motor's power 1,000 times a second until it matches.
 
-## Demo
+> **Status:** in progress. The hardware is on order and the firmware is being
+> written from scratch. The results below get filled in as I measure them.
 
-> 🎬 Demo video: *coming in Phase 4*
+## What it does
 
-## Features
+- **Speed control:** type `speed 120` on the laptop and the motor spins at
+  120 RPM and stays there, even if you slow the shaft with your fingers.
+- **Position control:** type `pos 90` and the shaft turns exactly 90° and
+  holds that angle. Push it away and it springs back.
+- **Logging:** every run is saved as a CSV file, plotted, and measured
+  (how fast it reacts, how much it overshoots, how long it takes to settle).
 
-- [ ] Hand-written PWM motor drive (20 kHz) through a TB6612FNG
-- [ ] Quadrature encoder decoding with GPIO interrupts
-- [ ] Quadrature encoder decoding with a PIO state machine
-- [ ] USB serial command interface
-- [ ] CSV logging + Python plotting and step-response analysis
-- [ ] Speed PID at 1 kHz with anti-windup
-- [ ] Position PID (90° step and hold)
-- [ ] Disturbance rejection test
-- [x] Repo scaffold, build system and analysis tools
+## How it works
 
-Extensions (Phase 5, see [PLAN.md](PLAN.md)):
+```
+ laptop ──USB──► Pico 2 ──signals──► motor driver ──power──► motor
+   ▲               ▲                                          │
+   │               └──────────── encoder pulses ◄─────────────┘
+   └── CSV logs
+```
 
-- [ ] Unit tests for the PID controller + CI on GitHub Actions (Linux)
-- [ ] UART telemetry, decoded on the logic analyzer
-- [ ] I2C OLED status display (SSD1306 driver written from the datasheet)
-- [ ] SPI microSD data logging (raw SD commands, then FatFs)
-- [ ] FreeRTOS port, with a bare-metal vs RTOS loop-jitter comparison
-- [ ] Verilog quadrature decoder, verified against real captured encoder signals
-- [ ] KiCad carrier PCB (schematic, layout, DRC, 3D render)
+1. **The Pico** (a small microcontroller board) runs my C code.
+2. **The motor driver** (TB6612FNG) is a set of electronic switches. The Pico
+   can't power a motor directly, so it tells the driver how hard and which way
+   to push, and the driver switches the battery power to the motor.
+3. **The motor** (N20 gear motor) has an **encoder** on its back: a sensor
+   that sends pulses as the shaft turns. Counting the pulses tells the Pico the
+   exact angle and speed.
+4. **The control loop** runs every 1 ms: read the encoder, compare with the
+   target, and adjust the motor power using a **PID controller** (a standard
+   formula that reacts to how far off it is, how long it's been off, and how
+   fast the error is changing).
+5. **The laptop** sends commands over USB and records what happens. Python
+   scripts turn the recordings into plots and numbers.
 
-## Hardware
+## Parts
 
-Pico 2 H, TB6612FNG driver module, N20 6 V gear motor with Hall quadrature
-encoder, 4×AA motor supply, breadboard. Phase 5 adds a 0.96" I2C OLED and a
-microSD card module (SPI). Estimated project cost ≈ $48 CAD (budget: under $50).
+Raspberry Pi Pico 2, TB6612FNG motor driver, N20 6 V gear motor with encoder,
+4×AA battery pack, breadboard and jumper wires. About $48 CAD, no soldering.
 
-- Parts and prices: [BOM.md](BOM.md)
-- Pinout and safety notes: [docs/wiring.md](docs/wiring.md)
+- Full parts list with links: [BOM.md](BOM.md)
+- Wiring and safety: [docs/wiring.md](docs/wiring.md)
+- Step-by-step roadmap: [PLAN.md](PLAN.md)
 
-## Firmware architecture
+## Code layout
 
-| Module | Responsibility |
+| File | What it does |
 |---|---|
-| `main.c` | Init, the 1 kHz control tick, main loop (commands + logging) |
-| `motor.c/.h` | PWM generation and TB6612FNG direction/brake/standby control |
-| `encoder.c/.h` | Quadrature decoding (IRQ or PIO backend), counts → degrees / RPM |
-| `pid.c/.h` | Discrete PID with output clamping, anti-windup and filtered derivative |
-| `serial_cmd.c/.h` | Non-blocking line reader and command parser over USB CDC |
-| *Phase 5:* `oled`, `sdlog`, `uart_telemetry` | I2C display driver, SPI microSD logging, UART telemetry |
+| `firmware/main.c` | Starts everything and runs the 1 ms control loop |
+| `firmware/motor.c` | Sets the motor's power and direction |
+| `firmware/encoder.c` | Counts encoder pulses and turns them into angle and speed |
+| `firmware/pid.c` | The PID controller |
+| `firmware/serial_cmd.c` | Reads commands typed on the laptop |
+| `tools/` | Python scripts to log, plot and measure runs |
 
-**Control loop:** a repeating timer fires every 1 ms. Each tick toggles GP15
-(timing probe), reads the encoder, computes speed or position, runs
-`pid_update()`, and writes the new duty with `motor_set()`. The tick never
-prints; the main loop handles serial commands and streams the latest
-`time_ms,setpoint,measured,output` sample when logging is on.
+## Planned extras (after the main project works)
 
-## Skills this project covers
-
-| Skill | Where |
-|---|---|
-| Embedded C on a microcontroller (GPIO, PWM, timers, interrupts) | `firmware/` |
-| PIO state machines (programmable hardware) | encoder decoding |
-| Feedback control (PID, anti-windup) | speed and position loops |
-| Communication protocols: USB CDC, UART, I2C, SPI | serial commands, telemetry, OLED, microSD |
-| RTOS (FreeRTOS tasks, queues, priorities) | Phase 5 port |
-| Lab tools: logic analyzer, multimeter | PWM, encoder, protocol and timing captures |
-| Python for test automation and data analysis | `tools/` |
-| Unit testing + CI on Linux | Phase 5 (GitHub Actions) |
-| Verilog + simulation testbench | Phase 5 (`hdl/`) |
-| PCB design (KiCad) | Phase 5 (`hardware/`) |
+A small screen showing live speed (I2C), logging to a microSD card (SPI),
+serial output on a second port (UART), running the code on FreeRTOS and
+comparing the timing, a Verilog version of the encoder counter, and a custom
+circuit board designed in KiCad. Details in [PLAN.md](PLAN.md).
 
 ## Results
 
