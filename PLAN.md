@@ -22,6 +22,7 @@ Four phases. Tick boxes as you go and write notes in [BUILD_LOG.md](BUILD_LOG.md
 - [ ] Encoder decoding with PIO (`quadrature_encoder.pio`, `ENCODER_USE_PIO 1`)
 - [ ] Compare IRQ vs PIO at max speed (error count, CPU load)
 - [ ] CSV logging (`log on`/`log off`) + `tools/log_serial.py`
+- [ ] Add every logged run to the SQLite database (`tools/runs_db.py add`), with notes (battery voltage, load)
 - [ ] RPM vs duty-cycle sweep → plot; record max no-load RPM (README stat)
 - [ ] Open-loop step response → plot with `tools/plot_step.py`
 
@@ -34,6 +35,7 @@ Four phases. Tick boxes as you go and write notes in [BUILD_LOG.md](BUILD_LOG.md
 - [ ] Speed PID (`pid.c`) with output clamping and anti-windup
 - [ ] Speed step response → `tools/analyze_step.py --kind speed`
 - [ ] Compare P vs PI vs PID on the same step (one plot each, note gains)
+- [ ] Store each tuning run with its gains in the database; use SQL to find the gains with the best overshoot/settling trade-off
 - [ ] Position control (counts → degrees), 90° step → `tools/analyze_step.py --kind position`
 - [ ] Disturbance test: grab/load the shaft, measure recovery time (README stat)
 
