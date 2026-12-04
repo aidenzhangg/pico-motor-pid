@@ -28,3 +28,6 @@ CLAUDE.md
 
 # Personal learning notes (local only)
 learn/
+
+# SQLite run database (rebuilt from the CSVs in data/)
+data/*.db
