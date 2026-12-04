@@ -4,9 +4,6 @@ A small motor that controls itself. A Raspberry Pi Pico 2 reads how fast and
 where the motor's shaft is, compares that with what you asked for, and
 corrects the motor's power 1,000 times a second until it matches.
 
-> **Status:** in progress. The hardware is on order and the firmware is being
-> written from scratch. The results below get filled in as I measure them.
-
 ## What it does
 
 - **Speed control:** type `speed 120` on the laptop and the motor spins at
@@ -205,9 +202,9 @@ pico-motor-pid/
 ├── BOM.md / BOM.csv
 ├── PLAN.md
 ├── BUILD_LOG.md
-└── LICENSE                MIT
+└── LICENSE                copyright notice
 ```
 
-## License
+## Copyright
 
-MIT © 2026 Aiden Zhang. See [LICENSE](LICENSE).
+© 2026 Aiden Zhang. All rights reserved.
