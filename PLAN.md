@@ -1,6 +1,13 @@
 # Plan
 
-Four phases. Tick boxes as you go and write notes in [BUILD_LOG.md](BUILD_LOG.md).
+Tick boxes as you go and write notes in [BUILD_LOG.md](BUILD_LOG.md).
+
+**The question version one answers:** *how much does the motor's speed drop
+under a load, and how quickly does my controller bring it back?*
+
+Phases 1–4 are **version one**: speed control, a repeatable load test, one
+measured embedded trade-off, and a timing proof. Phase 5 adds position control
+and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 
 ## Phase 1: Bring-up
 
@@ -14,108 +21,128 @@ Four phases. Tick boxes as you go and write notes in [BUILD_LOG.md](BUILD_LOG.md
 
 **Done when:** a serial command (`duty 0.5`) sets the motor speed.
 
-## Phase 2: Sensing
+## Phase 2: Sensing and the speed-estimator trade-off
 
 - [ ] Look at encoder A/B on the logic analyzer while turning the shaft by hand
 - [ ] Encoder decoding with GPIO interrupts (`encoder.c`, `ENCODER_USE_PIO 0`)
 - [ ] Measure counts per output-shaft revolution (README stat)
-- [ ] Encoder decoding with PIO (`quadrature_encoder.pio`, `ENCODER_USE_PIO 1`)
-- [ ] Compare IRQ vs PIO at max speed (error count, CPU load)
 - [ ] CSV logging (`log on`/`log off`) + `tools/log_serial.py`
 - [ ] Add every logged run to the SQLite database (`tools/runs_db.py add`), with notes (battery voltage, load)
 - [ ] RPM vs duty-cycle sweep → plot; record max no-load RPM (README stat)
-- [ ] Open-loop step response → plot with `tools/plot_step.py`
+- [ ] Find the **open-loop duty** that gives your target speed with no load (e.g. 120 RPM). Write it down: it's the baseline for the load test
+- [ ] **Embedded trade-off: speed estimation.** Add a raw log mode that prints `time_us,count` every tick. Record a few seconds at low RPM, then a duty step
+- [ ] Run `tools/compare_speed_estimators.py` on that one trace: 1 ms window vs longer windows. How much does the estimate jump at low RPM? How much later does a longer window see the speed change?
+- [ ] **Choose the window for the controller from that data**, and write the reasoning in `BUILD_LOG.md` (this is the design-decision paragraph for the README)
 
-**Done when:** both plots (RPM vs duty sweep, open-loop step) exist in `docs/img/`.
+**Done when:** the RPM-vs-duty plot and the speed-estimator plot are in `docs/img/`, and you've chosen an estimator with numbers to back it.
 
-## Phase 3: Control
+## Phase 3: Speed control and the load test
 
-- [ ] 1 kHz control tick with a repeating timer; toggle GP15 each tick
-- [ ] Measure loop rate and jitter on the logic analyzer (README stat)
-- [ ] Speed PID (`pid.c`) with output clamping and anti-windup
+- [ ] 1 kHz control tick with a repeating timer
+- [ ] **Timing proof:** drive GP15 **high when the control callback starts and low when it ends**. On the logic analyzer: pulse width = execution time, rising-edge spacing = loop period
+- [ ] Capture timing with **logging off and logging on**; record period, jitter and execution time for both (README stats; save the captures)
+- [ ] Speed control with **P, then PI** (`pid.c` with output clamping and anti-windup)
 - [ ] Speed step response → `tools/analyze_step.py --kind speed`
-- [ ] Compare P vs PI vs PID on the same step (one plot each, note gains)
-- [ ] Store each tuning run with its gains in the database; use SQL to find the gains with the best overshoot/settling trade-off
-- [ ] Position control (counts → degrees), 90° step → `tools/analyze_step.py --kind position`
-- [ ] Disturbance test: grab/load the shaft, measure recovery time (README stat)
+- [ ] Add the **D term only if you can name the problem it solves** (e.g. overshoot you measured). If PI is good enough, say so and why
+- [ ] Build the **load rig**: a small spool on the shaft lifting a known mass (see BOM.md). Keep the spool, mass and starting position the same every time; choose a mass the motor lifts comfortably
+- [ ] **Load test, open loop:** run at the baseline duty from Phase 2, apply the load, log it
+- [ ] **Load test, PI:** same target speed, same load, log it
+- [ ] `tools/analyze_load.py --open ... --pi ...` → speed drop, dip, recovery time, and one plot with both runs (README stats)
 
-**Done when:** a 90° command holds position and the motor recovers from a disturbance.
+**Done when:** one plot shows open loop vs PI under the same load, with the raw CSVs in `data/`.
 
-## Phase 4: Showcase
+## Phase 4: Version one release
 
-- [ ] All README stats filled from real data in `data/` (no TBDs left that can be measured)
-- [ ] Plots in `docs/img/` and embedded in the README
-- [ ] Wiring diagram image (photo or drawn) in `docs/`
-- [ ] Logic-analyzer screenshots: PWM, encoder A/B, loop timing
-- [ ] 60–90 s demo video, linked at the top of the README
+- [ ] Short video of the load test (open loop, then PI), linked at the top of the README
+- [ ] The open-loop-vs-PI plot and the raw CSVs in `data/`
+- [ ] One timing capture (logic analyzer screenshot) in `docs/img/`
+- [ ] A paragraph in the README on **a design decision you changed after seeing the data** (e.g. the speed-estimator window)
+- [ ] All version-one README stats filled from real data (no measurable TBDs left)
+- [ ] Wiring photo or diagram in `docs/`
 - [ ] "What I learned" section written
 - [ ] Link the repo from my portfolio site
 
-## Phase 5: Extensions (after Phase 4)
+**Done when:** someone who has never tuned a motor can watch the video and see why feedback matters.
 
-Each step adds a skill that embedded and hardware co-op postings commonly ask for,
-and each ends with something measured or shown. Do them in order.
+## Phase 5: Position control and extensions (after version one)
 
-### 5.1 Unit tests + CI (C testing, Linux, GitHub Actions)
+Start with 5.1 and 5.2. After that, the order is up to you.
 
-- [ ] Host-side unit tests for `pid.c`, compiled with gcc on the laptop: P-only step, output clamping, anti-windup, reset
+### 5.1 Position control (second release)
+
+- [ ] Counts → degrees; position loop on top of (or instead of) the speed loop
+- [ ] 90° step and hold → `tools/analyze_step.py --kind position`
+- [ ] Push the shaft away and watch it return; log it
+
+**Done when:** `pos 90` holds 90° with real numbers in the README.
+
+### 5.2 Host-side unit tests + CI (do this first among the extensions)
+
+- [ ] Unit tests compiled with gcc on the laptop for: **encoder transitions** (valid +1/−1 steps and illegal jumps), **output saturation**, and **anti-windup**. Keep that logic in plain functions with no hardware calls so it can be tested
 - [ ] GitHub Actions workflow on Ubuntu: build the firmware with the Pico SDK, run the unit tests, run `tools/` on the synthetic data
 - [ ] CI status badge at the top of the README
 
 **Done when:** every push builds the firmware and runs the tests automatically.
 
-### 5.2 UART
+### 5.3 PIO encoder decoding (embedded firmware direction)
+
+- [ ] Encoder decoding with PIO (`quadrature_encoder.pio`, `ENCODER_USE_PIO 1`)
+- [ ] Compare IRQ vs PIO at max speed (error count, CPU time per tick on GP15)
+
+**Done when:** a table compares IRQ and PIO with measured numbers.
+
+### 5.4 UART
 
 - [ ] Hardware UART0 on GP0 (TX) / GP1 (RX) at 115200 baud, streaming the same CSV telemetry as USB
 - [ ] Decode the bytes with the logic analyzer (PulseView UART decoder) and save a screenshot
 
 **Done when:** the logic analyzer decodes the same lines you see over USB.
 
-### 5.3 I2C: OLED status display
+### 5.5 I2C: OLED status display
 
 - [ ] SSD1306 0.96" OLED on I2C0: GP4 (SDA), GP5 (SCL), 400 kHz
 - [ ] Write the driver yourself from the SSD1306 datasheet: init sequence, framebuffer, simple text
 - [ ] Show mode, setpoint, measured value and gains, updated about 10 times a second
 - [ ] Decode I2C on the logic analyzer (address, ACKs), save a screenshot
-- [ ] Re-measure control-loop jitter: the display must not disturb the 1 kHz loop
+- [ ] Re-measure control-loop timing: the display must not disturb the 1 kHz loop
 
-**Done when:** the display updates live and loop jitter is unchanged (with numbers).
+**Done when:** the display updates live and loop timing is unchanged (with numbers).
 
-### 5.4 SPI: microSD data logging
+### 5.6 SPI: microSD data logging
 
 - [ ] microSD module on SPI1: GP10 (SCK), GP11 (MOSI), GP12 (MISO), GP13 (CS)
 - [ ] Raw SPI first: initialise the card (CMD0, CMD8, ACMD41) and read one block, from the SD spec
 - [ ] Then use the FatFs library to write CSV files that `tools/` can read directly
-- [ ] Log a step response to the card with no laptop attached, then run `tools/analyze_step.py` on it
+- [ ] Run the load test with no laptop attached, logging to the card, then analyse it with `tools/analyze_load.py`
 - [ ] Decode SPI on the logic analyzer, save a screenshot
 
 **Done when:** a CSV from the SD card gives the same stats as a USB log of the same test.
 
-### 5.5 FreeRTOS port
+### 5.7 FreeRTOS port
 
 - [ ] Add FreeRTOS-Kernel (it has an RP2350 port) to the CMake build
 - [ ] Tasks: control (highest priority, 1 kHz), serial commands, logging (USB/SD), display
 - [ ] Pass data between tasks with queues; protect shared state properly
-- [ ] Measure loop jitter on GP15, **bare-metal vs FreeRTOS**, and add both to the README results
+- [ ] Measure loop timing on GP15, **bare-metal vs FreeRTOS**, and add both to the README results
 
-**Done when:** the README has a bare-metal vs FreeRTOS jitter comparison from real captures.
+**Done when:** the README has a bare-metal vs FreeRTOS timing comparison from real captures.
 
-### 5.6 Verilog quadrature decoder (chip-design style)
+### 5.8 Verilog quadrature decoder (digital hardware direction)
 
 - [ ] Install Icarus Verilog and GTKWave (free)
 - [ ] Write a quadrature decoder in Verilog (`hdl/`): input synchronisers, edge detection, up/down counter
-- [ ] Self-checking testbench driven by **real A/B signals captured with the logic analyzer** (export from PulseView)
+- [ ] **Self-checking** testbench driven by **real A/B signals captured with the logic analyzer** (export from PulseView)
 - [ ] Check the Verilog count matches the firmware's count for the same capture; waveform screenshot in `docs/img/`
 
 **Done when:** the testbench passes on real captured encoder data.
 
-### 5.7 KiCad PCB
+### 5.9 KiCad PCB (board design direction)
 
 - [ ] Draw the full schematic in KiCad (`hardware/`)
 - [ ] 2-layer carrier board: Pico 2, TB6612 module, motor/encoder/battery connectors, OLED and SD headers
 - [ ] Pass DRC, export Gerbers, put a 3D render in `docs/img/`
-- [ ] Optional: get it made (costs extra and is outside the $50 budget; decide later)
+- [ ] Optional: have it made, assemble it and test it (costs extra and is outside the $50 budget; decide later)
 
-**Done when:** the board passes DRC and the render is in the README.
+**Done when:** the board passes DRC and the render is in the README (or it's built and tested).
 
 Not planned: CAN bus. The Pico has no CAN controller and it needs a second node, so it's better as its own project.
