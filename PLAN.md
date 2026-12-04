@@ -47,7 +47,7 @@ Four phases. Tick boxes as you go and write notes in [BUILD_LOG.md](BUILD_LOG.md
 - [ ] Logic-analyzer screenshots: PWM, encoder A/B, loop timing
 - [ ] 60–90 s demo video, linked at the top of the README
 - [ ] "What I learned" section written
-- [ ] Link the repo from my portfolio: aidenzhang.vercel.app
+- [ ] Link the repo from my portfolio site
 
 ## Phase 5: Extensions (after Phase 4)
 

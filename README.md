@@ -207,4 +207,4 @@ pico-motor-pid/
 
 ## Copyright
 
-© 2026 Aiden Zhang. All rights reserved.
+© 2026. All rights reserved.
