@@ -1,31 +1,44 @@
 # pico-motor-pid
 
-A small motor that controls itself. A Raspberry Pi Pico 2 reads how fast and
-where the motor's shaft is, compares that with what you asked for, and
+A small motor that controls itself. A Raspberry Pi Pico 2 measures how fast
+the motor's shaft is turning, compares that with what you asked for, and
 corrects the motor's power 1,000 times a second until it matches.
 
 The firmware is **bare-metal embedded C** on the RP2350 microcontroller: no
 Arduino and no libraries for the hard parts. The motor driver, encoder decoder,
-PID controller and command parser are written from the chip's datasheet.
+controller and command parser are written from the chip's datasheet.
+
+**The question it answers:** how much does the motor's speed drop when it has
+to lift a weight, and how quickly does the controller bring it back?
 
 ## What it does
 
 - **Speed control:** type `speed 120` on the laptop and the motor spins at
-  120 RPM and stays there, even if you slow the shaft with your fingers.
-- **Position control:** type `pos 90` and the shaft turns exactly 90° and
-  holds that angle. Push it away and it springs back.
+  120 RPM and holds it.
+- **Load test:** a small spool on the shaft lifts a known weight. The same test
+  runs twice: once with a fixed motor power (no feedback) and once with the
+  PI controller on. One plot shows both, so you can see what feedback does.
+- **A measured design decision:** the speed is calculated by counting encoder
+  pulses over a time window. Counting over 1 ms reacts fast but is jumpy at low
+  speed; a longer window is smooth but slower to notice changes. Both are
+  measured on the same recording, and the controller uses the window the data
+  supports.
+- **Timing proof:** a pin goes high while the control code runs, so a logic
+  analyzer shows exactly how long it takes and how regular the 1 ms loop is,
+  with logging off and on.
 - **Logging:** every run is saved as a CSV file, stored in a **SQLite
-  database** with its settings and results, plotted, and measured (how fast it
-  reacts, how much it overshoots, how long it takes to settle). SQL queries
+  database** with its settings and results, plotted, and measured. SQL queries
   compare runs, e.g. "which gains gave the least overshoot?"
+- **Position control** (second release): type `pos 90` and the shaft turns to
+  90° and holds it.
 
 ## How it works
 
 ```
- laptop ──USB──► Pico 2 ──signals──► motor driver ──power──► motor
+ laptop ──USB──► Pico 2 ──signals──► motor driver ──power──► motor ──► spool + weight
    ▲               ▲                                          │
    │               └──────────── encoder pulses ◄─────────────┘
-   └── CSV logs
+   └── CSV logs → SQLite + plots
 ```
 
 1. **The Pico** (a small microcontroller board) runs my C code.
@@ -34,11 +47,11 @@ PID controller and command parser are written from the chip's datasheet.
    to push, and the driver switches the battery power to the motor.
 3. **The motor** (N20 gear motor) has an **encoder** on its back: a sensor
    that sends pulses as the shaft turns. Counting the pulses tells the Pico the
-   exact angle and speed.
+   speed and angle.
 4. **The control loop** runs every 1 ms: read the encoder, compare with the
-   target, and adjust the motor power using a **PID controller** (a standard
-   formula that reacts to how far off it is, how long it's been off, and how
-   fast the error is changing).
+   target, and adjust the motor power with a **PI controller** (it reacts to
+   how far off the speed is, and to how long it has been off). A derivative
+   term is added only if the data shows a problem it would fix.
 5. **The laptop** sends commands over USB and records what happens. Python
    scripts turn the recordings into plots and numbers, and store every run in
    a SQLite database for SQL queries.
@@ -50,21 +63,18 @@ The core of the project is the C firmware running on the microcontroller:
 | What | How it's done in C |
 |---|---|
 | Motor power | Configures the RP2350's PWM hardware directly (clock divider and counter wrap) for a 20 kHz signal, and drives the TB6612FNG's direction and standby pins |
-| Reading the encoder | GPIO **interrupts** first: a short interrupt handler counts each edge, with shared state marked `volatile` and read safely from the main code |
-| Reading the encoder, faster | A **PIO** program: the RP2350's small programmable state machines count the edges in hardware, with no CPU load and no missed pulses |
-| Fixed timing | A hardware **timer** runs the control loop every 1 ms. A GPIO pin toggles each tick so the real timing and jitter can be measured on a logic analyzer |
-| Control | A discrete PID controller in plain C: output limits, anti-windup and a filtered derivative, using fixed `dt` |
+| Reading the encoder | GPIO **interrupts**: a short interrupt handler counts each edge, with shared state marked `volatile` and read safely from the main code |
+| Speed estimation | Counts over a time window. The window length is a measured trade-off between noise and delay, chosen from data |
+| Fixed timing | A hardware **timer** runs the control loop every 1 ms. A GPIO pin is high while the control code runs, so execution time and loop period are measured on a logic analyzer |
+| Control | A discrete PI controller in plain C with output limits and anti-windup, using a fixed `dt` |
 | Commands | A non-blocking serial parser: reads one character at a time into a fixed-size buffer, so the control loop never waits for input |
 | Code structure | One module per job with a small header API (`motor.h`, `encoder.h`, `pid.h`, `serial_cmd.h`), no dynamic memory allocation, no blocking calls in the loop, built with CMake |
-
-Later extensions add more embedded C: an I2C display driver written from the
-SSD1306 datasheet, SPI communication with a microSD card, UART, FreeRTOS tasks,
-and unit tests for the PID code.
 
 ## Parts
 
 Raspberry Pi Pico 2, TB6612FNG motor driver, N20 6 V gear motor with encoder,
-4×AA battery pack, breadboard and jumper wires. About $48 CAD, no soldering.
+4×AA battery pack, breadboard and jumper wires, plus a spool and a known weight
+for the load test (household items). No soldering.
 
 - Full parts list with links: [BOM.md](BOM.md)
 - Wiring and safety: [docs/wiring.md](docs/wiring.md)
@@ -76,41 +86,56 @@ Raspberry Pi Pico 2, TB6612FNG motor driver, N20 6 V gear motor with encoder,
 |---|---|
 | `firmware/main.c` | Starts everything and runs the 1 ms control loop |
 | `firmware/motor.c` | Sets the motor's power and direction |
-| `firmware/encoder.c` | Counts encoder pulses and turns them into angle and speed |
-| `firmware/pid.c` | The PID controller |
+| `firmware/encoder.c` | Counts encoder pulses and turns them into speed and angle |
+| `firmware/pid.c` | The PI(D) controller |
 | `firmware/serial_cmd.c` | Reads commands typed on the laptop |
-| `tools/` | Python scripts to log, plot and measure runs, and a SQLite run database |
+| `tools/` | Python scripts to log, plot and measure runs, analyse the load test and speed estimators, and a SQLite run database |
 
-## Planned extras (after the main project works)
+## After version one
 
-A small screen showing live speed (I2C), logging to a microSD card (SPI),
-serial output on a second port (UART), running the code on FreeRTOS and
-comparing the timing, a Verilog version of the encoder counter, and a custom
-circuit board designed in KiCad. Details in [PLAN.md](PLAN.md).
+Position control, then host-side unit tests (encoder transitions, output
+saturation, anti-windup) with CI. Then the extensions: PIO encoder decoding, a
+UART telemetry port, an I2C display driver written from the SSD1306 datasheet,
+SPI logging to a microSD card, a FreeRTOS port with a timing comparison, a
+Verilog encoder decoder with a self-checking testbench, and a KiCad board.
+Details in [PLAN.md](PLAN.md).
 
 ## Results
 
-All values come from real measurements in [`data/`](data/), written by
-`tools/analyze_step.py` or measured by hand as described. **TBD** = not measured yet.
+All values come from real measurements in [`data/`](data/), written by the
+scripts in `tools/` or measured on the logic analyzer as described.
+**TBD** = not measured yet.
 
 <!-- STATS:START -->
 | Metric | Value | Data | How it's measured |
 |---|---|---|---|
 | Encoder resolution (counts / output-shaft rev) | TBD | - | Turn the shaft 10 full turns by hand, read the count |
 | Max no-load speed (RPM) | TBD | - | Duty-cycle sweep at 100 % duty, 4×AA |
-| Control loop rate | TBD | - | GP15 toggle period on the logic analyzer |
-| Control loop timing jitter | TBD | - | Spread of GP15 toggle periods on the logic analyzer |
-| Control loop timing jitter (FreeRTOS, Phase 5) | TBD | - | Same GP15 measurement after the FreeRTOS port |
+| Load test: speed drop, open loop | TBD | - | `analyze_load.py`: fixed duty, same load |
+| Load test: speed drop, PI | TBD | - | `analyze_load.py`: PI at the same target, same load |
+| Load test: max dip, PI | TBD | - | `analyze_load.py` |
+| Load test: PI recovery time (2%) | TBD | - | `analyze_load.py` |
+| Speed estimator: noise at low RPM, 1 ms window | TBD | - | `compare_speed_estimators.py` on one encoder trace |
+| Speed estimator: noise at low RPM, chosen window | TBD | - | `compare_speed_estimators.py --chosen` |
+| Control loop period (mean) | TBD | - | GP15 rising-edge spacing on the logic analyzer |
+| Control loop jitter, logging off | TBD | - | Spread of GP15 periods |
+| Control loop jitter, logging on | TBD | - | Spread of GP15 periods |
+| Control code execution time, logging off | TBD | - | GP15 pulse width |
+| Control code execution time, logging on | TBD | - | GP15 pulse width |
 | Speed step: rise time (10-90%) | TBD | - | `analyze_step.py --kind speed` |
 | Speed step: overshoot | TBD | - | `analyze_step.py --kind speed` |
 | Speed step: settling time (2%) | TBD | - | `analyze_step.py --kind speed` |
 | Speed step: steady-state error | TBD | - | `analyze_step.py --kind speed` |
-| Position step (90 deg): overshoot | TBD | - | `analyze_step.py --kind position` |
+| Position step (90 deg): overshoot | TBD | - | `analyze_step.py --kind position` (second release) |
 | Position step (90 deg): settling time (2%) | TBD | - | `analyze_step.py --kind position` |
 | Position step (90 deg): steady-state error | TBD | - | `analyze_step.py --kind position` (degrees) |
-| Disturbance recovery time | TBD | - | Time back within 2 % after loading the shaft |
-| Project cost | TBD | - | Actual spend; [BOM.md](BOM.md) estimate is ≈ $48 CAD |
+| Control loop jitter (FreeRTOS, Phase 5) | TBD | - | Same GP15 measurement after the FreeRTOS port |
 <!-- STATS:END -->
+
+## Design decision the data changed
+
+<!-- After Phase 2/3: what you expected, what the data showed, what you changed. -->
+
 
 ## Build and flash
 
@@ -192,6 +217,20 @@ Use `--kind position` for the 90° step, `--no-readme` to only print the numbers
 and `--reset` to set every stat back to TBD. Files in `tools/test_data/` are
 **synthetic** and only for testing the scripts.
 
+### Load test and speed estimators
+
+Compare an open-loop run and a PI run under the same load (writes the Load test rows and `docs/img/load_test.png`):
+
+```powershell
+python tools/analyze_load.py --open data/<open>.csv --pi data/<pi>.csv
+```
+
+Compare speed-estimate windows on one raw encoder trace (`time_us,count`); `--chosen` writes the README rows once you've picked a window:
+
+```powershell
+python tools/compare_speed_estimators.py data/<raw>.csv --cpr <counts per rev> --steady 0.5 2.5 --step 2.5 4.0
+```
+
 ### SQL run database
 
 Add each run to `data/runs.db` (SQLite) with the gains and notes you used:
@@ -239,6 +278,8 @@ pico-motor-pid/
 │   ├── log_serial.py
 │   ├── plot_step.py
 │   ├── analyze_step.py
+│   ├── analyze_load.py    open loop vs PI load test
+│   ├── compare_speed_estimators.py
 │   ├── runs_db.py         SQLite run database + SQL queries
 │   ├── requirements.txt
 │   └── test_data/         SYNTHETIC data for testing the scripts only
