@@ -22,7 +22,7 @@ Shared with future projects.
 
 | Item | Qty | Approx. CAD (estimate) | Source | Notes |
 |---|---|---|---|---|
-| 24 MHz 8-ch USB logic analyzer | 1 | $12 | AliExpress | works with PulseView / sigrok (fx2lafw) |
+| 24 MHz 8-ch USB logic analyzer | 1 | $25 | Amazon.ca (≈ $10 on AliExpress) | works with PulseView / sigrok (fx2lafw) |
 | Spare N20 encoder motor | 1 | $13 | AliExpress | backup in case one gets burnt out |
 
 ## Why you need each part
@@ -114,6 +114,6 @@ Prices are from search snapshots and change often, so **check the page before bu
 | TB6612FNG module | [AliExpress: TB6612 Dual Motor Driver (FAR EAST ELECTRONICS)](https://www.aliexpress.com/item/1005005756666126.html) | ≈ C$1.74 new-shopper deal (C$2.39 normally) | No | Choose **Color: TB6612FNG weld** ("weld" = pins soldered on) and **Model: 1PCS**. **Not** "solderless" (that one comes with loose pins) and **not** DRV8833 (a different chip). 4.8 stars, 3,000+ sold. Add it to the same AliExpress cart. |
 | 4×AA holder + batteries | [AliExpress search: 4×AA holder with switch](https://www.aliexpress.com/w/wholesale-4-aa-battery-holder-switch.html) + alkaline AAs from Dollarama/Walmart | ≈ $1–3 + ≈ $5 | No | Pick one with an on/off switch. Twist each lead tightly around a male jumper pin and tape it to plug into the breadboard. |
 | Breadboard + jumper kit | [Amazon.ca: 830-point breadboard + 65 male-male jumper wires (B01FJ7FJKO)](https://www.amazon.ca/dp/B01FJ7FJKO) | ≈ $10.99 CAD | No | One full-size 830-point board plus 65 flexible male-male jumpers, enough for this build. 4.4 stars. Free shipping with Prime. (AliExpress breadboards were more expensive once the new-shopper deal was used up.) |
-| Logic analyzer (tool) | [Amazon.ca: 24 MHz 8-ch USB logic analyzer](https://www.amazon.ca/Channel-Analyzer-Billion-Samples-Buffering/dp/B0BVWRH57W) | ≈ $13.41 CAD | No | Comes with clip leads. Works with PulseView (sigrok, fx2lafw driver). |
+| Logic analyzer (tool) | [Amazon.ca: HiLetgo 24 MHz 8-ch USB logic analyzer (B077LSG5P2)](https://www.amazon.ca/dp/B077LSG5P2) | ≈ $24.85 CAD | No | 4.5 stars, 566 reviews, a well-known hobby brand. Works with PulseView (sigrok, fx2lafw driver). Comes with a USB cable and leads. Cheaper, same hardware: [AliExpress 24 MHz 8CH logic analyzer](https://www.aliexpress.com/item/1005009034125319.html), ≈ C$10.38, 4.8 stars, 2,000+ sold, slower shipping. |
 | OLED display, I2C (Phase 5) | [AliExpress: 0.96" OLED IIC SSD1306 128×64](https://www.aliexpress.com/item/1005006141235306.html) | ≈ C$1.74 new-shopper deal (C$3.98 normally) | No | Choose **White 1pcs** (or Blue / Yellow Blue, all work). Must be the **4-pin I2C** version (GND, VCC, SCL, SDA). 4.8 stars, 1,598 reviews, 10,000+ sold. |
 | microSD module, SPI (Phase 5) | [AliExpress: Micro SD card module, welded pins, SPI](https://www.aliexpress.com/item/1005007791835667.html) | ≈ C$1.74 new-shopper deal (C$9.71 normally) | No | Choose **Color: Mini Card Welding** and **1PCS** ("welding" = pins soldered on). Choice item, free shipping. 4.9 stars, 492 reviews. If the deal price doesn't apply at checkout, skip it for now: it's a Phase 5 part. |
