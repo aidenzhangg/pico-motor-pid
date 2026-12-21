@@ -11,8 +11,8 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 
 ## Phase 1: Bring-up
 
-- [ ] Install the Pico SDK toolchain; build and flash the blink + serial heartbeat
-- [ ] See the heartbeat in a serial terminal over USB
+- [x] Install the Pico SDK toolchain; build and flash the blink + serial heartbeat
+- [x] See the heartbeat in a serial terminal over USB
 - [ ] Write the PWM driver by hand (`motor.c`): pick TOP and the clock divider for 20 kHz
 - [ ] Check PWM frequency and duty cycle on the logic analyzer (save a screenshot to `docs/img/`)
 - [ ] Wire the TB6612FNG (logic first, then motor power), following `docs/wiring.md`
