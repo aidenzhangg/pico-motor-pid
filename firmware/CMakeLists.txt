@@ -1,3 +1,17 @@
+# == DO NOT EDIT THE FOLLOWING LINES for the Raspberry Pi Pico VS Code Extension to work ==
+if(WIN32)
+    set(USERHOME $ENV{USERPROFILE})
+else()
+    set(USERHOME $ENV{HOME})
+endif()
+set(sdkVersion 2.3.1)
+set(toolchainVersion 15_2_Rel1)
+set(picotoolVersion 2.3.1)
+set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
+if (EXISTS ${picoVscode})
+    include(${picoVscode})
+endif()
+# ====================================================================================
 cmake_minimum_required(VERSION 3.13)
 
 # Target board: Raspberry Pi Pico 2 (RP2350, Arm Cortex-M33 cores).
@@ -10,6 +24,9 @@ include(pico_sdk_import.cmake)
 project(pico_motor_pid C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
+
+# Write build/compile_commands.json so the editor can find the SDK headers.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if (PICO_SDK_VERSION_STRING VERSION_LESS "2.0.0")
     message(FATAL_ERROR "Pico 2 (RP2350) needs Pico SDK 2.0.0 or newer (found ${PICO_SDK_VERSION_STRING})")

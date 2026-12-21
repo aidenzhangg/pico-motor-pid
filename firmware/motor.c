@@ -15,7 +15,19 @@ static float s_duty = 0.0f;
 void motor_init(void) {
     // TODO: 1. Init AIN1, AIN2 and STBY as GPIO outputs, all driven low
     //          (standby + coast, so the motor can't twitch at boot).
+    gpio_init(MOTOR_PIN_AIN1);               // 1. use this pin
+    gpio_set_dir(MOTOR_PIN_AIN1, GPIO_OUT);  // 2. output
+    gpio_put(MOTOR_PIN_AIN1, 0);             // 3. start off
+
+    gpio_init(MOTOR_PIN_AIN2);               // 1. use this pin
+    gpio_set_dir(MOTOR_PIN_AIN2, GPIO_OUT);  // 2. output
+    gpio_put(MOTOR_PIN_AIN2, 0);             // 3. start off
+            
+    gpio_init(MOTOR_PIN_STBY);               // 1. use this pin
+    gpio_set_dir(MOTOR_PIN_STBY, GPIO_OUT);  // 2. output
+    gpio_put(MOTOR_PIN_STBY, 0);             // 3. start off
     // TODO: 2. Set MOTOR_PIN_PWMA to the PWM function and find its slice.
+    
     // TODO: 3. Pick the wrap (TOP) value and clock divider so the PWM
     //          frequency is MOTOR_PWM_FREQ_HZ. Write down the maths in
     //          BUILD_LOG.md: f_pwm = f_sys / (clkdiv * (TOP + 1)).
