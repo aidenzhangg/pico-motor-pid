@@ -1,0 +1,2 @@
+# GitHub language bar: count the firmware, not the PC-side Python helper scripts.
+tools/** linguist-detectable=false
