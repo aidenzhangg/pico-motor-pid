@@ -10,6 +10,7 @@ Examples:
     python tools/log_serial.py --list
     python tools/log_serial.py --port COM5 --duration 5 --send "log on" --send "speed 120"
     python tools/log_serial.py --port COM5 --name speed_step_pi --send "log on"   (Ctrl+C to stop)
+    python tools/log_serial.py --port COM5 --name enc_raw --raw --duration 5 --send "duty 0.1" --send "log raw"
 """
 
 from __future__ import annotations
@@ -28,14 +29,15 @@ except ImportError:  # pragma: no cover
     sys.exit("pyserial is missing: pip install -r tools/requirements.txt")
 
 COLUMNS = ["time_ms", "setpoint", "measured", "output"]
+RAW_COLUMNS = ["time_us", "count"]
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 
 
-def parse_row(line: str) -> list[float] | None:
-    """Return 4 floats for a valid data line, else None."""
+def parse_row(line: str, n_columns: int = len(COLUMNS)) -> list[float] | None:
+    """Return the numbers in a valid data line, else None."""
     parts = [p.strip() for p in line.split(",")]
-    if len(parts) != len(COLUMNS):
+    if len(parts) != n_columns:
         return None
     try:
         return [float(p) for p in parts]
@@ -60,6 +62,8 @@ def main() -> int:
                     help="command to send after opening the port (repeatable, sent in order)")
     ap.add_argument("--stop-cmd", default="log off",
                     help="command sent when logging ends (default: 'log off'; '' to disable)")
+    ap.add_argument("--raw", action="store_true",
+                    help="save the encoder log from 'log raw' (time_us,count) instead")
     ap.add_argument("--list", action="store_true", help="list serial ports and exit")
     args = ap.parse_args()
 
@@ -77,12 +81,13 @@ def main() -> int:
     out_path: Path = args.out or default_out_path(args.name)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
+    columns = RAW_COLUMNS if args.raw else COLUMNS
     rows = 0
     bad = 0
     with serial.Serial(args.port, args.baud, timeout=0.1) as ser, \
             open(out_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(COLUMNS)
+        writer.writerow(columns)
         ser.reset_input_buffer()
 
         for cmd in args.send:
@@ -103,13 +108,13 @@ def main() -> int:
                 if line.startswith("#"):
                     print(line)
                     continue
-                if line.replace(" ", "") == ",".join(COLUMNS):
+                if line.replace(" ", "") == ",".join(columns):
                     continue  # firmware header
-                values = parse_row(line)
+                values = parse_row(line, len(columns))
                 if values is None:
                     bad += 1
                     continue
-                writer.writerow([f"{v:g}" for v in values])
+                writer.writerow([f"{v:.10g}" for v in values])
                 rows += 1
                 if rows % 500 == 0:
                     print(f"  {rows} rows")
