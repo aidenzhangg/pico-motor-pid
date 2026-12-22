@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PICO_SDK_VERSION: "2.3.1"
+  # Raspberry Pi's FreeRTOS fork, which has the RP2350 port. Pinned so a change
+  # there can't break this build.
+  FREERTOS_COMMIT: 4f7299d6ea746b27a9dd19e87af568e34bd65b15
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: default
+            options: ""
+          - name: all-extras
+            options: "-DENCODER_USE_PIO=ON -DENABLE_UART=ON -DENABLE_OLED=ON -DENABLE_SD=ON"
+          - name: freertos
+            options: "-DFREERTOS_KERNEL_PATH=$GITHUB_WORKSPACE/freertos -DENABLE_OLED=ON"
+    name: firmware (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Arm compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Get the Pico SDK
+        run: |
+          git clone --depth 1 --branch "$PICO_SDK_VERSION" https://github.com/raspberrypi/pico-sdk.git pico-sdk
+          git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
+      - name: Get FreeRTOS
+        if: matrix.name == 'freertos'
+        run: |
+          git init -q freertos
+          git -C freertos fetch -q --depth 1 https://github.com/raspberrypi/FreeRTOS-Kernel.git "$FREERTOS_COMMIT"
+          git -C freertos checkout -q FETCH_HEAD
+      - name: Build
+        run: |
+          export PICO_SDK_PATH="$GITHUB_WORKSPACE/pico-sdk"
+          cmake -S firmware -B firmware/build -G Ninja ${{ matrix.options }}
+          cmake --build firmware/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.name }}
+          path: firmware/build/*.uf2
+          if-no-files-found: error
+
+  tests:
+    name: tests on the computer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - name: Build and run the unit tests
+        run: |
+          cmake -S tests -B tests/build
+          cmake --build tests/build
+          ctest --test-dir tests/build --output-on-failure --timeout 120
+
+  verilog:
+    name: Verilog testbench
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends iverilog
+      - name: Run the testbench
+        run: |
+          iverilog -g2012 -Wall -o quadrature_decoder_tb hdl/quadrature_decoder.v hdl/quadrature_decoder_tb.v
+          vvp quadrature_decoder_tb
