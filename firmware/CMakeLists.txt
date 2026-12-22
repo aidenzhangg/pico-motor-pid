@@ -34,7 +34,8 @@ if (FREERTOS_KERNEL_PATH)
     include(${FREERTOS_KERNEL_PATH}/portable/ThirdParty/GCC/RP2350_ARM_NTZ/FreeRTOS_Kernel_import.cmake)
 endif()
 
-project(pico_motor_pid C CXX ASM)
+# Same name as the program below: the VS Code Run button looks for <project name>.elf.
+project(motor_pid C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
