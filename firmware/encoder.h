@@ -1,8 +1,8 @@
 // encoder.h - Quadrature encoder decoding for the N20 motor's Hall encoder.
 //
-// Two backends, chosen at compile time in encoder.c:
-//   ENCODER_USE_PIO = 0 : GPIO edge interrupts (Phase 2a, write this first)
-//   ENCODER_USE_PIO = 1 : a PIO state machine counts edges in hardware (Phase 2b)
+// Two backends, chosen with the CMake option ENCODER_USE_PIO:
+//   OFF : GPIO edge interrupts (default)
+//   ON  : a PIO state machine counts edges in hardware
 // The public API below must behave the same for both.
 
 #ifndef ENCODER_H
@@ -17,16 +17,18 @@
 // Counts per revolution of the OUTPUT shaft (after the gearbox), in 4x decoding
 // (every edge of A and B counted).
 //   counts/rev = (encoder pulses per motor rev) * 4 * (gear ratio)
-// TODO: Work this out from the motor's listing, then MEASURE it (turn the
+// TODO: MEASURE this on the real motor (turn the
 // shaft exactly 10 turns by hand, read the count). It goes in the README stats.
-// It is 0 until you measure it - guard against dividing by it.
+// It is 0 until you measure it. Speed and position control refuse to run at 0.
+#ifndef ENCODER_COUNTS_PER_REV
 #define ENCODER_COUNTS_PER_REV  0
+#endif
 
 // Configure the encoder pins and start counting from 0.
 void encoder_init(void);
 
 // Signed position in counts since init/reset. Positive = the direction that
-// motor_set(+duty) turns the shaft (swap A/B in software if it's backwards).
+// motor_set(+duty) turns the shaft (set ENCODER_INVERT in encoder.c if it's backwards).
 // Must be safe to call from the 1 kHz control loop (no tearing, no blocking).
 int32_t encoder_get_count(void);
 

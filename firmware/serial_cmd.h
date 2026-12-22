@@ -1,13 +1,14 @@
 // serial_cmd.h - Text commands from the laptop over USB serial.
 //
-// Suggested protocol (one command per line, '\n' terminated, case-insensitive):
+// Protocol (one command per line, '\n' terminated, case-insensitive):
 //
 //   duty <-1..1>            open-loop duty cycle (Phase 1)
 //   speed <rpm>             closed-loop speed setpoint (Phase 3)
-//   pos <degrees>           closed-loop position setpoint (Phase 3)
+//   pos <degrees>           closed-loop position setpoint (Phase 5)
+//   zero                    call the current angle 0
 //   gains <kp> <ki> <kd>    set gains for the active controller
 //   stop                    motor off, controllers reset
-//   log <on|off>            start/stop CSV streaming
+//   log <on|off|raw>        start/stop CSV streaming (raw = time_us,count)
 //   help                    print this list
 //
 // Output conventions (tools/log_serial.py relies on these):
@@ -28,6 +29,7 @@ typedef enum {
     CMD_DUTY,
     CMD_SPEED,
     CMD_POS,
+    CMD_ZERO,
     CMD_GAINS,
     CMD_STOP,
     CMD_LOG,
@@ -38,7 +40,7 @@ typedef enum {
 typedef struct {
     cmd_type_t type;
     int        nargs;
-    float      args[SERIAL_CMD_MAX_ARGS];  // "log on" -> args[0] = 1, "log off" -> 0
+    float      args[SERIAL_CMD_MAX_ARGS];  // "log on" -> args[0] = 1, "log off" -> 0, "log raw" -> 2
 } serial_cmd_t;
 
 // Reset the line buffer.

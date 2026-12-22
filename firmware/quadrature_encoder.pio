@@ -1,0 +1,70 @@
+; quadrature_encoder.pio - Counts A/B edges in hardware, with no CPU work.
+;
+; Uses the computed-jump technique from the quadrature_encoder example in
+; raspberrypi/pico-examples. Copyright (c) 2021 pmarques-dev @ github
+; SPDX-License-Identifier: BSD-3-Clause
+;
+; Registers:  Y   = the count
+;             OSR = the previous state, in its lowest 2 bits
+; Each pass builds a 4-bit number, (old state << 2) | new state, and jumps to
+; that address. So the first 16 instructions are a lookup table and must sit
+; at address 0. Here a state is B*2 + A, because A is the lower GPIO.
+
+.program quadrature_encoder
+.origin 0
+
+    jmp update          ; 00 -> 00  no change
+    jmp increment       ; 00 -> 01  forward (A rises first)
+    jmp decrement       ; 00 -> 10  reverse
+    jmp update          ; 00 -> 11  invalid
+    jmp decrement       ; 01 -> 00
+    jmp update          ; 01 -> 01
+    jmp update          ; 01 -> 10  invalid
+    jmp increment       ; 01 -> 11
+    jmp increment       ; 10 -> 00
+    jmp update          ; 10 -> 01  invalid
+    jmp update          ; 10 -> 10
+    jmp decrement       ; 10 -> 11
+    jmp update          ; 11 -> 00  invalid
+    jmp decrement       ; 11 -> 01
+    jmp increment       ; 11 -> 10
+    jmp update          ; 11 -> 11
+
+decrement:
+    jmp y--, update     ; Y = Y - 1 (both outcomes continue at update)
+
+.wrap_target
+public update:
+    mov isr, y          ; publish the count; if the FIFO is full, drop it
+    push noblock
+    out isr, 2          ; old state
+    in pins, 2          ; new state
+    mov osr, isr        ; remember it for next time
+    mov pc, isr         ; jump into the table
+
+increment:              ; PIO can only subtract: Y + 1 = ~(~Y - 1)
+    mov y, ~y
+    jmp y--, invert
+invert:
+    mov y, ~y
+.wrap
+
+% c-sdk {
+static inline void quadrature_encoder_program_init(PIO pio, uint sm, uint pin_a) {
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_a, 2, false);
+
+    pio_sm_config c = quadrature_encoder_program_get_default_config(0);
+    sm_config_set_in_pins(&c, pin_a);
+    sm_config_set_in_shift(&c, false, false, 32);   // shift left, no autopush
+    sm_config_set_out_shift(&c, true, false, 32);   // take the lowest bits first
+    sm_config_set_clkdiv(&c, 1.0f);
+
+    pio_sm_init(pio, sm, quadrature_encoder_offset_update, &c);
+
+    // Start from the pins' real state, with a count of 0.
+    pio_sm_exec(pio, sm, pio_encode_set(pio_y, 0));
+    pio_sm_exec(pio, sm, pio_encode_in(pio_pins, 2));
+    pio_sm_exec(pio, sm, pio_encode_mov(pio_osr, pio_isr));
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}
