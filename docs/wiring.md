@@ -1,7 +1,7 @@
 # Wiring: Pico 2 ↔ TB6612FNG ↔ N20 encoder motor ↔ 4×AA
 
 GPIO numbers (GPx) match the `#define`s in `firmware/motor.h`, `firmware/encoder.h`
-and `firmware/main.c`. Physical pin numbers are for the Pico 2 / Pico 2 H
+and `firmware/control.h`. Physical pin numbers are for the Pico 2 / Pico 2 H
 (pin 1 is top-left with the USB connector at the top).
 
 ## Block diagram

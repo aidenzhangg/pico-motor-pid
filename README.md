@@ -1,5 +1,7 @@
 # pico-motor-pid
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 A small motor that controls itself. A Raspberry Pi Pico 2 measures how fast
 the motor's shaft is turning, compares that with what you asked for, and
 corrects the motor's power 1,000 times a second until it matches.
@@ -29,6 +31,10 @@ to lift a weight, and how quickly does the controller bring it back?
 - **Logging:** every run is saved as a CSV file, stored in a **SQLite
   database** with its settings and results, plotted, and measured. SQL queries
   compare runs, e.g. "which gains gave the least overshoot?"
+- **Automated bench test:** one Python script runs a duty sweep, speed steps and
+  position steps on the real board, saves the results, and always stops the motor.
+- **Tests without hardware:** the same C files run on a computer against a
+  simulated motor, on every push.
 - **Position control** (second release): type `pos 90` and the shaft turns to
   90° and holds it.
 
@@ -68,7 +74,7 @@ The core of the project is the C firmware running on the microcontroller:
 | Fixed timing | A hardware **timer** runs the control loop every 1 ms. A GPIO pin is high while the control code runs, so execution time and loop period are measured on a logic analyzer |
 | Control | A discrete PI controller in plain C with output limits and anti-windup, using a fixed `dt` |
 | Commands | A non-blocking serial parser: reads one character at a time into a fixed-size buffer, so the control loop never waits for input |
-| Code structure | One module per job with a small header API (`motor.h`, `encoder.h`, `pid.h`, `serial_cmd.h`), no dynamic memory allocation, no blocking calls in the loop, built with CMake |
+| Code structure | One module per job with a small header API (`motor.h`, `encoder.h`, `pid.h`, `control.h`, `serial_cmd.h`), no dynamic memory allocation, no blocking calls in the loop, built with CMake |
 
 ## Parts
 
@@ -84,21 +90,32 @@ for the load test (household items). No soldering.
 
 | File | What it does |
 |---|---|
-| `firmware/main.c` | Starts everything and runs the 1 ms control loop |
+| `firmware/main.c` | Starts everything: a 1 ms timer for the control loop, and a main loop for the rest |
+| `firmware/control.c` | The control loop: measure, decide, drive. Also stops the motor if it jams |
+| `firmware/app.c` | Handles commands, prints the log, updates the display |
 | `firmware/motor.c` | Sets the motor's power and direction |
 | `firmware/encoder.c` | Counts encoder pulses and turns them into speed and angle |
 | `firmware/pid.c` | The PI(D) controller |
 | `firmware/serial_cmd.c` | Reads commands typed on the laptop |
+| `firmware/main_freertos.c` | The same program run by FreeRTOS tasks |
+| `tests/` | Unit tests and a simulated motor, run on a computer ([details](tests/README.md)) |
+| `hdl/` | The encoder decoder in Verilog, with a testbench ([details](hdl/README.md)) |
 | `tools/` | Python scripts to log, plot and measure runs, analyse the load test and speed estimators, and a SQLite run database |
 
-## After version one
+## Extensions
 
-Position control, then host-side unit tests (encoder transitions, output
-saturation, anti-windup) with CI. Then the extensions: PIO encoder decoding, a
-UART telemetry port, an I2C display driver written from the SSD1306 datasheet,
-SPI logging to a microSD card, a FreeRTOS port with a timing comparison, a
-Verilog encoder decoder with a self-checking testbench, and a KiCad board.
-Details in [PLAN.md](PLAN.md).
+The code for these is written, but not yet tried on the board. Each one is off
+until you turn it on when building:
+
+| Extension | CMake option |
+|---|---|
+| Count encoder edges with **PIO** instead of interrupts | `-DENCODER_USE_PIO=ON` |
+| Copy the log to a **UART** port | `-DENABLE_UART=ON` |
+| Status on an SSD1306 display over **I2C** | `-DENABLE_OLED=ON` |
+| Log to a microSD card over **SPI** (prepare the card with `tools/sd_log.py`) | `-DENABLE_SD=ON` |
+| **FreeRTOS** version, built next to the normal one | `-DFREERTOS_KERNEL_PATH=<folder>` |
+
+Still to do: a KiCad board. Details in [PLAN.md](PLAN.md).
 
 ## Results
 
@@ -173,7 +190,37 @@ Copy-Item firmware\build\motor_pid.uf2 D:\
 ```
 
 (Replace `D:\` with the RP2350 drive letter.) Then open the serial port
-(any baud rate) to see the `# alive` heartbeat.
+(any baud rate) and type `help`. The commands are:
+
+| Command | What it does |
+|---|---|
+| `duty 0.5` | fixed power, from -1 to 1 |
+| `speed 120` | hold a speed in RPM (`speed 0` stops) |
+| `pos 90` | turn to an angle and hold it |
+| `zero` | call the current angle 0 |
+| `gains 0.002 0.02 0` | set P, I and D for the mode in use |
+| `log on`, `log raw`, `log off` | stream CSV |
+| `stop` | motor off |
+| `help` | list the commands and the current state |
+
+`speed` and `pos` refuse to run until `ENCODER_COUNTS_PER_REV` in
+`firmware/encoder.h` has been measured on the real motor.
+
+### 4. Run the tests (no board needed)
+
+```powershell
+cmake -S tests -B tests/build -G Ninja
+```
+
+```powershell
+cmake --build tests/build
+```
+
+```powershell
+ctest --test-dir tests/build --output-on-failure
+```
+
+This needs a C compiler for your computer (such as gcc), as well as the Arm one.
 
 ## Logging, plotting and updating the stats
 
@@ -217,6 +264,19 @@ Use `--kind position` for the 90° step, `--no-readme` to only print the numbers
 and `--reset` to set every stat back to TBD. Files in `tools/test_data/` are
 **synthetic** and only for testing the scripts.
 
+### Automated bench test
+
+With the motor wired up and nothing on the shaft, this runs a duty sweep, speed
+steps to 60, 120 and 180 RPM, and 90° position steps. It saves every run to
+`data/` and the database, then fills in the results it measured:
+
+```powershell
+python tools/run_hil_suite.py --port COM5 --notes "4xAA at 6.1 V, no load"
+```
+
+It sends `speed 0` and `stop` however it ends, including Ctrl+C. If the USB cable
+comes out, that can't reach the board, so switch off the battery pack.
+
 ### Load test and speed estimators
 
 Compare an open-loop run and a PI run under the same load (writes the Load test rows and `docs/img/load_test.png`):
@@ -225,7 +285,13 @@ Compare an open-loop run and a PI run under the same load (writes the Load test 
 python tools/analyze_load.py --open data/<open>.csv --pi data/<pi>.csv
 ```
 
-Compare speed-estimate windows on one raw encoder trace (`time_us,count`); `--chosen` writes the README rows once you've picked a window:
+Record a raw encoder trace (`time_us,count`):
+
+```powershell
+python tools/log_serial.py --port COM5 --name enc_raw --raw --duration 5 --send "duty 0.1" --send "log raw"
+```
+
+Compare speed-estimate windows on it; `--chosen` writes the README rows once you've picked a window:
 
 ```powershell
 python tools/compare_speed_estimators.py data/<raw>.csv --cpr <counts per rev> --steady 0.5 2.5 --step 2.5 4.0
@@ -269,21 +335,31 @@ pico-motor-pid/
 ├── firmware/              C firmware (Pico SDK, board pico2)
 │   ├── CMakeLists.txt
 │   ├── pico_sdk_import.cmake
-│   ├── main.c             init + 1 kHz control loop
+│   ├── main.c             bare-metal entry point
+│   ├── main_freertos.c    FreeRTOS entry point (+ FreeRTOSConfig.h)
+│   ├── app.c/.h           commands, logging, display
+│   ├── control.c/.h       the 1 kHz control loop
 │   ├── motor.c/.h         PWM + TB6612FNG driver
-│   ├── encoder.c/.h       quadrature decoding (IRQ / PIO)
+│   ├── encoder.c/.h       quadrature decoding (+ quadrature.h, .pio)
 │   ├── pid.c/.h           PID with anti-windup
-│   └── serial_cmd.c/.h    USB serial commands
+│   ├── serial_cmd.c/.h    USB serial commands
+│   ├── uart_telemetry.c/.h
+│   ├── oled.c/.h          SSD1306 display
+│   └── sd_card.c/.h, sd_log.c/.h
+├── tests/                 unit tests + simulated motor
 ├── tools/                 Python: logging, plotting, analysis
 │   ├── log_serial.py
 │   ├── plot_step.py
 │   ├── analyze_step.py
 │   ├── analyze_load.py    open loop vs PI load test
 │   ├── compare_speed_estimators.py
+│   ├── run_hil_suite.py   automated bench test on the board
+│   ├── sd_log.py          prepare / read the microSD card
 │   ├── runs_db.py         SQLite run database + SQL queries
 │   ├── requirements.txt
 │   └── test_data/         SYNTHETIC data for testing the scripts only
-├── hdl/                   Verilog decoder + testbench (Phase 5, planned)
+├── hdl/                   Verilog decoder + testbench
+├── .github/workflows/     CI: firmware, tests, Verilog
 ├── hardware/              KiCad schematic and PCB (Phase 5, planned)
 ├── data/                  real logged CSVs (+ runs.db, not committed)
 ├── docs/
