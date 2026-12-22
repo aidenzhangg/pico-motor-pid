@@ -14,7 +14,7 @@ module quadrature_decoder_tb;
     integer seed = 1;
 
     quadrature_decoder dut (.clk(clk), .rst(rst), .a(a), .b(b), .count(count), .error(error));
-    quadrature_decoder #(.WIDTH(4)) small (.clk(clk), .rst(rst), .a(a), .b(b),
+    quadrature_decoder #(.WIDTH(4)) dut4 (.clk(clk), .rst(rst), .a(a), .b(b),
                                            .count(small_count), .error(small_error));
 
     always #5 clk = ~clk;                  // 100 MHz
