@@ -203,8 +203,8 @@ Copy-Item firmware\build\motor_pid.uf2 D:\
 | `stop` | motor off |
 | `help` | list the commands and the current state |
 
-`speed` and `pos` refuse to run until `ENCODER_COUNTS_PER_REV` in
-`firmware/encoder.h` has been measured on the real motor.
+`speed` and `pos` need `ENCODER_COUNTS_PER_REV` in `firmware/encoder.h`. It is
+set to the value measured on this motor (1441); measure it again for a different motor.
 
 ### 4. Run the tests (no board needed)
 

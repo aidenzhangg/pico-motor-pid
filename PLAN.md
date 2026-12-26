@@ -16,11 +16,11 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 
 - [x] Install the Pico SDK toolchain; build and flash the blink + serial heartbeat
 - [x] See the heartbeat in a serial terminal over USB
-- [ ] *(code written)* Write the PWM driver (`motor.c`): pick TOP and the clock divider for 20 kHz
-- [ ] Check PWM frequency and duty cycle on the logic analyzer (save a screenshot to `docs/img/`)
-- [ ] Wire the TB6612FNG (logic first, then motor power), following `docs/wiring.md`
+- [x] Write the PWM driver (`motor.c`): pick TOP and the clock divider for 20 kHz
+- [x] Check PWM frequency and duty cycle on the logic analyzer (save a screenshot to `docs/img/`)
+- [x] Wire the TB6612FNG (logic first, then motor power), following `docs/wiring.md`
 - [ ] Open-loop motor: forward, reverse, brake, coast
-- [ ] *(code written)* Serial command parser (`serial_cmd.c`): `duty`, `stop`, `help`
+- [x] Serial command parser (`serial_cmd.c`): `duty`, `stop`, `help`
 
 **Done when:** a serial command (`duty 0.5`) sets the motor speed.
 
@@ -28,7 +28,7 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 
 - [ ] Look at encoder A/B on the logic analyzer while turning the shaft by hand
 - [ ] *(code written)* Encoder decoding with GPIO interrupts (`encoder.c`, `ENCODER_USE_PIO 0`)
-- [ ] Measure counts per output-shaft revolution (README stat)
+- [x] Measure counts per output-shaft revolution (README stat): 18732 counts over 13 turns = 1441
 - [ ] *(code written)* CSV logging (`log on`/`log off`) + `tools/log_serial.py`
 - [ ] Add every logged run to the SQLite database (`tools/runs_db.py add`), with notes (battery voltage, load)
 - [ ] RPM vs duty-cycle sweep → plot; record max no-load RPM (README stat)
