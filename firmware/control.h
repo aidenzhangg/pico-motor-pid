@@ -14,8 +14,9 @@
 
 // Speed = counts over the last SPEED_WINDOW ticks (ms). Longer is smoother but
 // slower to notice a change.
-// TODO: choose this from real data with tools/compare_speed_estimators.py.
-#define SPEED_WINDOW         10
+// 20 was chosen from a real recording at about 49 RPM: the reading jumps by
+// 1.0 RPM instead of 1.9 RPM at 10 ms, and notices a change only 5 ms later.
+#define SPEED_WINDOW         20
 
 // High while control_tick() runs, so a logic analyzer shows the execution time
 // (pulse width) and loop period / jitter (rising-edge spacing).
