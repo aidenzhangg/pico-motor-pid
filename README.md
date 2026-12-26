@@ -10,6 +10,10 @@ The firmware is **bare-metal embedded C** on the RP2350 microcontroller: no
 Arduino and no libraries for the hard parts. The motor driver, encoder decoder,
 controller and command parser are written from the chip's datasheet.
 
+![The motor turning a tape flag at 120 RPM](docs/img/speed_demo.gif)
+
+*The controller running the motor at 120 RPM. The tape flag shows the shaft turning.*
+
 **The question it answers:** how much does the motor's speed drop when it has
 to lift a weight, and how quickly does the controller bring it back?
 
@@ -37,6 +41,27 @@ to lift a weight, and how quickly does the controller bring it back?
   simulated motor, on every push.
 - **Position control** (second release): type `pos 90` and the shaft turns to
   90° and holds it.
+
+## Where it stands
+
+Working on the real board, with no load on the motor:
+
+- **Speed control** at 30, 60, 120 and 180 RPM, with the average speed within
+  0.2 RPM of the target in the test runs.
+- **Encoder:** 1441 counts per turn of the output shaft (18732 counts over 13 turns).
+- **Speed window:** 20 ms, chosen from a recording at about 49 RPM. It halves the
+  jumpiness of a 10 ms window (1.9 to 1.0 RPM) for about 5 ms more delay.
+- **PI gains:** picked from 19 short runs with four pairs of gains. The 2%
+  settling time at 120 RPM went from 0.85 s to 0.31 s.
+
+![Speed before and after tuning, at 30 and 120 RPM](docs/img/speed_tuning.png)
+
+*Before and after tuning. The 30 RPM graph shows the worse of two runs with the
+starting gains, where the motor stuck and then overshot. The tuned gains started
+cleanly 5 times out of 5.*
+
+Not tested on the board yet: the load test, position control, the loop timing
+and the extensions below.
 
 ## How it works
 
@@ -139,10 +164,10 @@ scripts in `tools/` or measured on the logic analyzer as described.
 | Control loop jitter, logging on | TBD | - | Spread of GP15 periods |
 | Control code execution time, logging off | TBD | - | GP15 pulse width |
 | Control code execution time, logging on | TBD | - | GP15 pulse width |
-| Speed step: rise time (10-90%) | TBD | - | `analyze_step.py --kind speed` |
-| Speed step: overshoot | TBD | - | `analyze_step.py --kind speed` |
-| Speed step: settling time (2%) | TBD | - | `analyze_step.py --kind speed` |
-| Speed step: steady-state error | TBD | - | `analyze_step.py --kind speed` |
+| Speed step: rise time (10-90%) | 90 ms | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
+| Speed step: overshoot | 0.6 % | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
+| Speed step: settling time (2%) | 309 ms | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
+| Speed step: steady-state error | -0.0 RPM (0.0 % of step) | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
 | Position step (90 deg): overshoot | TBD | - | `analyze_step.py --kind position` (second release) |
 | Position step (90 deg): settling time (2%) | TBD | - | `analyze_step.py --kind position` |
 | Position step (90 deg): steady-state error | TBD | - | `analyze_step.py --kind position` (degrees) |

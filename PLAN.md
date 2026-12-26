@@ -27,26 +27,26 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 ## Phase 2: Sensing and the speed-estimator trade-off
 
 - [ ] Look at encoder A/B on the logic analyzer while turning the shaft by hand
-- [ ] *(code written)* Encoder decoding with GPIO interrupts (`encoder.c`, `ENCODER_USE_PIO 0`)
+- [x] Encoder decoding with GPIO interrupts (`encoder.c`, `ENCODER_USE_PIO 0`)
 - [x] Measure counts per output-shaft revolution (README stat): 18732 counts over 13 turns = 1441
-- [ ] *(code written)* CSV logging (`log on`/`log off`) + `tools/log_serial.py`
+- [x] CSV logging (`log on`/`log off`) + `tools/log_serial.py`
 - [ ] Add every logged run to the SQLite database (`tools/runs_db.py add`), with notes (battery voltage, load)
 - [ ] RPM vs duty-cycle sweep → plot; record max no-load RPM (README stat)
 - [ ] Find the **open-loop duty** that gives your target speed with no load (e.g. 120 RPM). Write it down: it's the baseline for the load test
-- [ ] *(code written)* **Embedded trade-off: speed estimation.** Add a raw log mode that prints `time_us,count` every tick. Record a few seconds at low RPM, then a duty step
-- [ ] Run `tools/compare_speed_estimators.py` on that one trace: 1 ms window vs longer windows. How much does the estimate jump at low RPM? How much later does a longer window see the speed change?
+- [x] **Embedded trade-off: speed estimation.** Add a raw log mode that prints `time_us,count` every tick. Record a few seconds at low RPM, then a duty step
+- [x] Run `tools/compare_speed_estimators.py` on that one trace: 1 ms window vs longer windows. How much does the estimate jump at low RPM? How much later does a longer window see the speed change?
 - [ ] **Choose the window for the controller from that data**, and write the reasoning in `BUILD_LOG.md` (this is the design-decision paragraph for the README)
 
 **Done when:** the RPM-vs-duty plot and the speed-estimator plot are in `docs/img/`, and you've chosen an estimator with numbers to back it.
 
 ## Phase 3: Speed control and the load test
 
-- [ ] *(code written)* 1 kHz control tick with a repeating timer
+- [x] 1 kHz control tick with a repeating timer
 - [ ] *(code written)* **Timing proof:** drive GP15 **high when the control callback starts and low when it ends**. On the logic analyzer: pulse width = execution time, rising-edge spacing = loop period
 - [ ] Capture timing with **logging off and logging on**; record period, jitter and execution time for both (README stats; save the captures)
-- [ ] *(code written)* Speed control with **P, then PI** (`pid.c` with output clamping and anti-windup)
+- [x] Speed control with **P, then PI** (`pid.c` with output clamping and anti-windup)
 - [ ] Run the automated bench test: `tools/run_hil_suite.py`
-- [ ] Speed step response → `tools/analyze_step.py --kind speed`
+- [x] Speed step response → `tools/analyze_step.py --kind speed`
 - [ ] Add the **D term only if you can name the problem it solves** (e.g. overshoot you measured). If PI is good enough, say so and why
 - [ ] Build the **load rig**: a small spool on the shaft lifting a known mass (see BOM.md). Keep the spool, mass and starting position the same every time; choose a mass the motor lifts comfortably
 - [ ] **Load test, open loop:** run at the baseline duty from Phase 2, apply the load, log it
@@ -64,7 +64,7 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 - [ ] All version-one README stats filled from real data (no measurable TBDs left)
 - [ ] Wiring photo or diagram in `docs/`
 - [ ] "What I learned" section written
-- [ ] Link the repo from my portfolio site
+- [x] Link the repo from my portfolio site
 
 **Done when:** someone who has never tuned a motor can watch the video and see why feedback matters.
 
