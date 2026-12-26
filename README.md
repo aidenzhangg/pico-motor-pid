@@ -198,7 +198,7 @@ Copy-Item firmware\build\motor_pid.uf2 D:\
 | `speed 120` | hold a speed in RPM (`speed 0` stops) |
 | `pos 90` | turn to an angle and hold it |
 | `zero` | call the current angle 0 |
-| `gains 0.002 0.02 0` | set P, I and D for the mode in use |
+| `gains 0.006 0.08 0` | set P, I and D for the mode in use |
 | `log on`, `log raw`, `log off` | stream CSV |
 | `stop` | motor off |
 | `help` | list the commands and the current state |

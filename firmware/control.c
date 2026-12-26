@@ -11,9 +11,10 @@
 #include "motor.h"
 #include "pid.h"
 
-// TODO: tune on the real motor. These are starting guesses.
-#define SPEED_KP     0.002f    // duty per RPM of error
-#define SPEED_KI     0.020f    // duty per RPM of error, per second
+// Speed gains: tuned on the real motor at 30, 120 and 180 RPM (no load).
+// TODO: tune the position gains. They are still starting guesses.
+#define SPEED_KP     0.006f    // duty per RPM of error
+#define SPEED_KI     0.080f    // duty per RPM of error, per second
 #define SPEED_KD     0.0f      // off unless the data shows a need
 #define POSITION_KP  0.010f    // duty per degree of error
 #define POSITION_KI  0.010f
