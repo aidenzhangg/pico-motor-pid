@@ -15,8 +15,8 @@ For each window W it reports:
   - resolution : the smallest speed step W can show = 60 / (counts_per_rev x W)
   - noise      : standard deviation of the estimate while the speed is steady
                  (the --steady window, best recorded at low RPM)
-  - lag        : how much later than the 1 ms estimate it crosses 50 % of a
-                 speed change (needs a duty step inside the log, --step window)
+  - lag        : how much further behind the real speed it runs than the 1 ms
+                 estimate (needs a duty step inside the log, --step window)
 
 Examples:
     python tools/compare_speed_estimators.py data/enc_raw.csv --cpr 1400 --steady 0.5 2.5 --step 2.5 4.0
@@ -65,16 +65,25 @@ def estimate(t: np.ndarray, c: np.ndarray, window_s: float, cpr: float) -> np.nd
     return rpm
 
 
-def cross50(t: np.ndarray, rpm: np.ndarray, t0: float, t1: float) -> float:
+def delay(t: np.ndarray, c: np.ndarray, rpm: np.ndarray, cpr: float, t0: float, t1: float) -> float:
+    """How many seconds the estimate runs behind the real speed during a step.
+
+    A late estimate draws the same curve further to the right, so the area between
+    the two curves is (delay x step height). Random jumps go up and down equally
+    and cancel out in an area, so one noisy 1 ms reading can't decide the answer.
+    The real speed comes from counts taken equally before and after each moment,
+    which makes it not late. t0..t1 must start and end at a steady speed.
+    """
+    half = 0.005
+    real = (np.interp(t + half, t, c) - np.interp(t - half, t, c)) / cpr / (2 * half) * 60.0
     m = (t >= t0) & (t <= t1) & ~np.isnan(rpm)
-    ts, ys = t[m], rpm[m]
-    if ts.size < 20:
+    n = int(m.sum()) // 20
+    if n < 5:
         return float("nan")
-    n = max(5, ts.size // 10)
-    lo, hi = np.median(ys[:n]), np.median(ys[-n:])
-    mid = (lo + hi) / 2
-    idx = np.nonzero(ys >= mid)[0] if hi > lo else np.nonzero(ys <= mid)[0]
-    return float(ts[idx[0]]) if idx.size else float("nan")
+    height = np.mean(real[m][-n:]) - np.mean(real[m][:n])
+    if abs(height) < 1.0:
+        return float("nan")   # no speed change in this part of the recording
+    return float(np.mean(real[m] - rpm[m]) * (t[m][-1] - t[m][0]) / height)
 
 
 def main() -> int:
@@ -101,7 +110,7 @@ def main() -> int:
 
     s0, s1 = args.steady
     steady = (t >= s0) & (t <= s1)
-    ref50 = cross50(t, est[1.0], *args.step) if args.step else float("nan")
+    ref = delay(t, c, est[1.0], args.cpr, *args.step) if args.step else float("nan")
 
     print(f"File: {args.csv}{'   [SYNTHETIC TEST DATA]' if synthetic else ''}")
     print(f"Steady window {s0}-{s1} s, mean speed {np.nanmean(est[max(windows)][steady]):.1f} RPM")
@@ -110,7 +119,7 @@ def main() -> int:
     for w in windows:
         noise = float(np.nanstd(est[w][steady]))
         res = 60.0 / (args.cpr * w / 1000.0)
-        lag = (cross50(t, est[w], *args.step) - ref50) * 1000.0 if args.step else float("nan")
+        lag = (delay(t, c, est[w], args.cpr, *args.step) - ref) * 1000.0 if args.step else float("nan")
         results[w] = (noise, lag)
         lag_s = f"{lag:+.1f} ms" if not np.isnan(lag) else "-"
         print(f"{w:>6.0f} ms {res:>8.1f} RPM {noise:>8.2f} RPM {lag_s:>12}")
