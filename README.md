@@ -152,7 +152,7 @@ scripts in `tools/` or measured on the logic analyzer as described.
 | Metric | Value | Data | How it's measured |
 |---|---|---|---|
 | Encoder resolution (counts / output-shaft rev) | TBD | - | Turn the shaft 10 full turns by hand, read the count |
-| Max no-load speed (RPM) | TBD | - | Duty-cycle sweep at 100 % duty, 4×AA |
+| Max no-load speed (RPM) | 313 | [20261228_144736_duty_sweep.csv](data/20261228_144736_duty_sweep.csv) | Duty-cycle sweep at 100 % duty, 4×AA |
 | Load test: speed drop, open loop | TBD | - | `analyze_load.py`: fixed duty, same load |
 | Load test: speed drop, PI | TBD | - | `analyze_load.py`: PI at the same target, same load |
 | Load test: max dip, PI | TBD | - | `analyze_load.py` |
@@ -377,6 +377,7 @@ pico-motor-pid/
 │   ├── plot_step.py
 │   ├── analyze_step.py
 │   ├── analyze_load.py    open loop vs PI load test
+│   ├── analyze_sweep.py   speed at each power level, top speed
 │   ├── compare_speed_estimators.py
 │   ├── run_hil_suite.py   automated bench test on the board
 │   ├── sd_log.py          prepare / read the microSD card

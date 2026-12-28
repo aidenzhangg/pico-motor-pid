@@ -31,8 +31,8 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 - [x] Measure counts per output-shaft revolution (README stat): 18732 counts over 13 turns = 1441
 - [x] CSV logging (`log on`/`log off`) + `tools/log_serial.py`
 - [ ] Add every logged run to the SQLite database (`tools/runs_db.py add`), with notes (battery voltage, load)
-- [ ] RPM vs duty-cycle sweep → plot; record max no-load RPM (README stat)
-- [ ] Find the **open-loop duty** that gives your target speed with no load (e.g. 120 RPM). Write it down: it's the baseline for the load test
+- [x] RPM vs duty-cycle sweep → plot; record max no-load RPM (README stat): 313 RPM at 100 %
+- [x] Find the **open-loop duty** that gives 120 RPM with no load: about 0.414 (the baseline for the load test)
 - [x] **Embedded trade-off: speed estimation.** Add a raw log mode that prints `time_us,count` every tick. Record a few seconds at low RPM, then a duty step
 - [x] Run `tools/compare_speed_estimators.py` on that one trace: 1 ms window vs longer windows. How much does the estimate jump at low RPM? How much later does a longer window see the speed change?
 - [ ] **Choose the window for the controller from that data**, and write the reasoning in `BUILD_LOG.md` (this is the design-decision paragraph for the README)
