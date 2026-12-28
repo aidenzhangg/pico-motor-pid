@@ -10,9 +10,10 @@ The firmware is **bare-metal embedded C** on the RP2350 microcontroller: no
 Arduino and no libraries for the hard parts. The motor driver, encoder decoder,
 controller and command parser are written from the chip's datasheet.
 
-![The motor turning a tape flag at 120 RPM](docs/img/speed_demo.gif)
+![The motor turning a tape flag as its power is raised in steps](docs/img/speed_sweep.gif)
 
-*The controller running the motor at 120 RPM. The tape flag shows the shaft turning.*
+*Part of the top speed test, with the power raised in steps. The motor reached
+313 RPM at full power.*
 
 **The question it answers:** how much does the motor's speed drop when it has
 to lift a weight, and how quickly does the controller bring it back?
@@ -54,6 +55,10 @@ Working on the real board. These numbers are with no load on the motor:
 - **PI gains:** picked from 19 short runs with four pairs of gains. The 2%
   settling time at 120 RPM went from 0.85 s to 0.31 s.
 - **Top speed:** 313 RPM at full power.
+
+![The motor turning a tape flag at 120 RPM](docs/img/speed_demo.gif)
+
+*The controller running the motor at 120 RPM. The tape flag shows the shaft turning.*
 
 ![Speed before and after tuning, at 30 and 120 RPM](docs/img/speed_tuning.png)
 
