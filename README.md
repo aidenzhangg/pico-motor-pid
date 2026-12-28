@@ -66,14 +66,26 @@ Working on the real board. These numbers are with no load on the motor:
 starting gains, where the motor stuck and then overshot. The tuned gains started
 cleanly 5 times out of 5.*
 
-**Load test, in progress.** The first good lift used a fixed power with no speed
-control. The motor turned at about 121 RPM for a moment, then slowed to 97.5 RPM
-on average while it lifted a small bag of coins, and never got back up to speed.
+**Load test, in progress.** The first good lift used a fixed 38.5% power with no
+speed control. The load was five Canadian quarters, about 22 g (4.4 g each), not
+counting the thread and the small plastic bag.
 
 ![Motor speed during the first lift: a dip when the thread goes tight, then about 97 RPM](docs/img/load_lift_fixed_power.png)
 
-*One run, with the bag not weighed yet, so this is an early result. The same lift
-with PI control is next, and the load test rows below stay empty until both are done.*
+What the recording shows:
+
+- **Before the lift:** about 121 RPM for a moment, while the thread was loose.
+- **Thread goes tight:** the speed drops to 23 RPM, then climbs to about 97 RPM in 0.1 s.
+- **While lifting:** 97.5 RPM on average, about 20% slower. It stays there for the
+  remaining 3.7 s and never gets back to 121 RPM.
+
+The power is fixed, so nothing makes up for the extra work of lifting. The speed
+settles lower and stays there. A PI controller should see that error and add power
+until the speed is back on target. The same lift with PI control is the next test.
+
+*This is one run, and the motor was only at full speed for about 0.2 s before the
+load, so the 20% is an early figure. The load test rows below stay empty until
+both lifts are done.*
 
 Not tested on the board yet: position control, the loop timing and the
 extensions below.
