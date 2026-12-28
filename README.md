@@ -53,14 +53,13 @@ Working on the real board. These numbers are with no load on the motor:
   jumpiness of a 10 ms window (1.9 to 1.0 RPM) for about 5 ms more delay.
 - **PI gains:** picked from 19 short runs with four pairs of gains. The 2%
   settling time at 120 RPM went from 0.85 s to 0.31 s.
+- **Top speed:** 313 RPM at full power.
 
 ![Speed before and after tuning, at 30 and 120 RPM](docs/img/speed_tuning.png)
 
 *Before and after tuning. The 30 RPM graph shows the worse of two runs with the
 starting gains, where the motor stuck and then overshot. The tuned gains started
 cleanly 5 times out of 5.*
-
-- **Top speed:** 313 RPM at full power.
 
 **Load test, in progress.** The first good lift used a fixed power with no speed
 control. The motor turned at about 121 RPM for a moment, then slowed to 97.5 RPM
