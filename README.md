@@ -44,7 +44,7 @@ to lift a weight, and how quickly does the controller bring it back?
 
 ## Where it stands
 
-Working on the real board, with no load on the motor:
+Working on the real board. These numbers are with no load on the motor:
 
 - **Speed control** at 30, 60, 120 and 180 RPM, with the average speed within
   0.2 RPM of the target in the test runs.
@@ -60,8 +60,19 @@ Working on the real board, with no load on the motor:
 starting gains, where the motor stuck and then overshot. The tuned gains started
 cleanly 5 times out of 5.*
 
-Not tested on the board yet: the load test, position control, the loop timing
-and the extensions below.
+- **Top speed:** 313 RPM at full power.
+
+**Load test, in progress.** The first good lift used a fixed power with no speed
+control. The motor turned at about 121 RPM for a moment, then slowed to 97.5 RPM
+on average while it lifted a small bag of coins, and never got back up to speed.
+
+![Motor speed during the first lift: a dip when the thread goes tight, then about 97 RPM](docs/img/load_lift_fixed_power.png)
+
+*One run, with the bag not weighed yet, so this is an early result. The same lift
+with PI control is next, and the load test rows below stay empty until both are done.*
+
+Not tested on the board yet: position control, the loop timing and the
+extensions below.
 
 ## How it works
 
