@@ -161,32 +161,28 @@ Still to do: a KiCad board. Details in [PLAN.md](PLAN.md).
 
 All values come from real measurements in [`data/`](data/), written by the
 scripts in `tools/` or measured on the logic analyzer as described.
-**TBD** = not measured yet.
+**TBD** = not measured yet. Two tests are left: the load test, and the loop timing
+on the logic analyzer. Position control and FreeRTOS get their own rows once they
+run on the board.
 
 <!-- STATS:START -->
 | Metric | Value | Data | How it's measured |
 |---|---|---|---|
-| Encoder resolution (counts / output-shaft rev) | TBD | - | Turn the shaft 10 full turns by hand, read the count |
+| Encoder resolution (counts / output-shaft rev) | 1441 | - | 18732 counts over 13 turns, with the turns counted on video |
 | Max no-load speed (RPM) | 313 | [20261228_144736_duty_sweep.csv](data/20261228_144736_duty_sweep.csv) | Duty-cycle sweep at 100 % duty, 4×AA |
 | Load test: speed drop, open loop | TBD | - | `analyze_load.py`: fixed duty, same load |
 | Load test: speed drop, PI | TBD | - | `analyze_load.py`: PI at the same target, same load |
 | Load test: max dip, PI | TBD | - | `analyze_load.py` |
 | Load test: PI recovery time (2%) | TBD | - | `analyze_load.py` |
-| Speed estimator: noise at low RPM, 1 ms window | TBD | - | `compare_speed_estimators.py` on one encoder trace |
-| Speed estimator: noise at low RPM, chosen window | TBD | - | `compare_speed_estimators.py --chosen` |
+| Speed estimator: noise at low RPM, 1 ms window | ±15.4 RPM | [20261226_174022_raw_duty_20_to_40.csv](data/20261226_174022_raw_duty_20_to_40.csv) | `compare_speed_estimators.py` on one encoder trace |
+| Speed estimator: noise at low RPM, chosen window | ±1.0 RPM (20 ms window, +11.3 ms lag) | [20261226_174022_raw_duty_20_to_40.csv](data/20261226_174022_raw_duty_20_to_40.csv) | `compare_speed_estimators.py --chosen` |
 | Control loop period (mean) | TBD | - | GP15 rising-edge spacing on the logic analyzer |
-| Control loop jitter, logging off | TBD | - | Spread of GP15 periods |
-| Control loop jitter, logging on | TBD | - | Spread of GP15 periods |
-| Control code execution time, logging off | TBD | - | GP15 pulse width |
-| Control code execution time, logging on | TBD | - | GP15 pulse width |
+| Control loop jitter, logging off / on | TBD | - | Spread of GP15 periods |
+| Control code execution time, logging off / on | TBD | - | GP15 pulse width |
 | Speed step: rise time (10-90%) | 90 ms | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
 | Speed step: overshoot | 0.6 % | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
 | Speed step: settling time (2%) | 309 ms | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
 | Speed step: steady-state error | -0.0 RPM (0.0 % of step) | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
-| Position step (90 deg): overshoot | TBD | - | `analyze_step.py --kind position` (second release) |
-| Position step (90 deg): settling time (2%) | TBD | - | `analyze_step.py --kind position` |
-| Position step (90 deg): steady-state error | TBD | - | `analyze_step.py --kind position` (degrees) |
-| Control loop jitter (FreeRTOS, Phase 5) | TBD | - | Same GP15 measurement after the FreeRTOS port |
 <!-- STATS:END -->
 
 ## Design decision the data changed

@@ -204,9 +204,16 @@ def update_readme(readme: Path, updates: dict[str, tuple[str, str]] | None) -> l
         new_lines.append(join_row(cells))
 
     if updates is not None:
-        missing = set(updates) - seen
-        if missing:
-            sys.exit(f"{readme}: rows not found in the STATS table: {sorted(missing)}")
+        # A result with no row yet (position control, for example) gets a new row
+        # at the end of the table.
+        last = max((i for i, line in enumerate(new_lines) if split_row(line)), default=None)
+        if last is None:
+            sys.exit(f"{readme}: no table between the STATS markers")
+        for label, (value, data) in updates.items():
+            if label not in seen:
+                last += 1
+                new_lines.insert(last, join_row([label, value, data, "Script in `tools/`"]))
+                changed.append(label)
 
     with open(readme, "w", encoding="utf-8", newline="") as f:
         f.write(before + START + eol.join(new_lines) + END + after)
