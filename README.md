@@ -87,8 +87,16 @@ until the speed is back on target. The same lift with PI control is the next tes
 load, so the 20% is an early figure. The load test rows below stay empty until
 both lifts are done.*
 
-Not tested on the board yet: position control, the loop timing and the
-extensions below.
+**Loop timing:** the control loop runs every 1000.05 µs, measured on a logic
+analyzer. The control code takes 1.65 µs of that, or about 12 µs with logging on, so
+it uses about 1% of the time available.
+
+![Logic analyzer capture: a short pulse on GP15 every 1 ms](docs/img/loop_timing.png)
+
+*Each pulse is one run of the control code, here with logging on. Measured with the
+PI controller running but the motor not turning, so there were no encoder interrupts.*
+
+Not tested on the board yet: position control and the extensions below.
 
 ## How it works
 
@@ -173,8 +181,8 @@ Still to do: a KiCad board. Details in [PLAN.md](PLAN.md).
 
 All values come from real measurements in [`data/`](data/), written by the
 scripts in `tools/` or measured on the logic analyzer as described.
-**TBD** = not measured yet. Two tests are left: the load test, and the loop timing
-on the logic analyzer. Position control and FreeRTOS get their own rows once they
+**TBD** = not measured yet. Only the load test is
+left. Position control and FreeRTOS get their own rows once they
 run on the board.
 
 <!-- STATS:START -->
@@ -188,9 +196,9 @@ run on the board.
 | Load test: PI recovery time (2%) | TBD | - | `analyze_load.py` |
 | Speed estimator: noise at low RPM, 1 ms window | ±15.4 RPM | [20261226_174022_raw_duty_20_to_40.csv](data/20261226_174022_raw_duty_20_to_40.csv) | `compare_speed_estimators.py` on one encoder trace |
 | Speed estimator: noise at low RPM, chosen window | ±1.0 RPM (20 ms window, +11.3 ms lag) | [20261226_174022_raw_duty_20_to_40.csv](data/20261226_174022_raw_duty_20_to_40.csv) | `compare_speed_estimators.py --chosen` |
-| Control loop period (mean) | TBD | - | GP15 rising-edge spacing on the logic analyzer |
-| Control loop jitter, logging off / on | TBD | - | Spread of GP15 periods |
-| Control code execution time, logging off / on | TBD | - | GP15 pulse width |
+| Control loop period (mean) | 1000.05 µs | [off](data/20261229_gp15_pi_log_off.sr), [on](data/20261229_gp15_pi_log_on.sr) | `analyze_timing.py`: GP15 rising-edge spacing on the logic analyzer |
+| Control loop jitter, logging off / on | 0.08 / 0.12 µs | [off](data/20261229_gp15_pi_log_off.sr), [on](data/20261229_gp15_pi_log_on.sr) | `analyze_timing.py`: longest minus shortest period (one sample is 0.04 / 0.125 µs) |
+| Control code execution time, logging off / on | 1.65 / 12.3 µs (longest 1.67 / 14.2) | [off](data/20261229_gp15_pi_log_off.sr), [on](data/20261229_gp15_pi_log_on.sr) | `analyze_timing.py`: GP15 pulse width |
 | Speed step: rise time (10-90%) | 90 ms | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
 | Speed step: overshoot | 0.6 % | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
 | Speed step: settling time (2%) | 309 ms | [20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv](data/20261226_174437_hil_tune_kp0.006_ki0.08_120rpm_1.csv) | `analyze_step.py --kind speed` |
@@ -401,6 +409,7 @@ pico-motor-pid/
 │   ├── analyze_step.py
 │   ├── analyze_load.py    open loop vs PI load test
 │   ├── analyze_sweep.py   speed at each power level, top speed
+│   ├── analyze_timing.py  loop period and execution time from PulseView files
 │   ├── compare_speed_estimators.py
 │   ├── run_hil_suite.py   automated bench test on the board
 │   ├── sd_log.py          prepare / read the microSD card

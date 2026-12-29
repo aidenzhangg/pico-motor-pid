@@ -8,6 +8,25 @@ readings), not just what you think happened.
 
 ## Entries (newest first)
 
+### 2026-12-29: Loop timing on the logic analyzer
+
+**Phase:** 3
+
+**What I tried:**
+- Logic analyzer on GP15 (pin 20) and GND (pin 18), recorded in PulseView.
+- PI controller running at almost zero power (Ki set to 0, target 1 RPM), so the motor did not turn. Once with logging off, once with it on.
+
+**What I measured** (`data/20261229_gp15_pi_log_off.sr`, `data/20261229_gp15_pi_log_on.sr`):
+- Period 1000.05 us. It varied by no more than about two samples (off) or one (on).
+- Execution time 1.65 us with logging off, about 12 us with logging on.
+
+**What broke:**
+- PulseView kept showing an old recording after the analyzer was replugged. Connect to Device fixed it.
+- With logging on, 24 MHz was too fast and the recording stopped early, so I used 8 MHz.
+- The first 33 ms of that recording has jumps of exactly 2048 samples. That is the analyzer losing blocks, not the Pico, so the script skips the first 50 ms.
+
+**Next:** repeat it with the motor spinning, and finish the load test.
+
 ### 2026-12-28: First load test lift, fixed power
 
 **Phase:** 3

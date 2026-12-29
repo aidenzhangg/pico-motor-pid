@@ -42,8 +42,8 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 ## Phase 3: Speed control and the load test
 
 - [x] 1 kHz control tick with a repeating timer
-- [ ] *(code written)* **Timing proof:** drive GP15 **high when the control callback starts and low when it ends**. On the logic analyzer: pulse width = execution time, rising-edge spacing = loop period
-- [ ] Capture timing with **logging off and logging on**; record period, jitter and execution time for both (README stats; save the captures)
+- [x] **Timing proof:** drive GP15 **high when the control callback starts and low when it ends**. On the logic analyzer: pulse width = execution time, rising-edge spacing = loop period
+- [x] Capture timing with **logging off and logging on**; record period, jitter and execution time for both (README stats; save the captures)
 - [x] Speed control with **P, then PI** (`pid.c` with output clamping and anti-windup)
 - [ ] Run the automated bench test: `tools/run_hil_suite.py`
 - [x] Speed step response → `tools/analyze_step.py --kind speed`
@@ -59,7 +59,7 @@ and the extensions (tests, PIO, UART, I2C, SPI, FreeRTOS, Verilog, KiCad).
 
 - [ ] Short video of the load test (open loop, then PI), linked at the top of the README
 - [ ] The open-loop-vs-PI plot and the raw CSVs in `data/`
-- [ ] One timing capture (logic analyzer screenshot) in `docs/img/`
+- [x] One timing capture (logic analyzer screenshot) in `docs/img/`
 - [ ] A paragraph in the README on **a design decision you changed after seeing the data** (e.g. the speed-estimator window)
 - [ ] All version-one README stats filled from real data (no measurable TBDs left)
 - [ ] Wiring photo or diagram in `docs/`
